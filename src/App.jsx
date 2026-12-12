@@ -17,7 +17,8 @@ function TypingApp() {
   });
   const [customDuration, setCustomDuration] = useState(45);
   const [textMode, setTextMode] = useState(() => {
-    return localStorage.getItem('ts-textMode') || 'words';
+    const stored = localStorage.getItem('ts-textMode');
+    return ['words', 'quotes', 'code'].includes(stored) ? stored : 'words';
   });
   const [difficulty, setDifficulty] = useState(() => {
     const stored = localStorage.getItem('ts-difficulty');

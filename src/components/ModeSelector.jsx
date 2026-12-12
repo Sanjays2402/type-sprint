@@ -10,6 +10,7 @@ const DIFFICULTIES = [
 const TEXT_MODES = [
   { key: 'words', label: 'words' },
   { key: 'quotes', label: 'quotes' },
+  { key: 'code', label: 'code' },
 ];
 
 export default function ModeSelector({ duration, setDuration, customDuration, setCustomDuration, textMode, setTextMode, difficulty, setDifficulty, disabled }) {

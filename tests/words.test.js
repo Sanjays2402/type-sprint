@@ -58,3 +58,8 @@ test('difficulty selects its own corpus', () => {
   assert.ok(generateWords(100, 'hard').every((w) => hardWords.includes(w)));
   assert.ok(generateWords(100, 'nonsense').length === 100);
 });
+
+test('code mode serves code tokens, not plain words', () => {
+  const words = generateWords(200, 'medium', 'code');
+  assert.ok(words.some((w) => /[(){};=<>]/.test(w)));
+});
