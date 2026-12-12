@@ -250,7 +250,7 @@ export function useTypingTest(duration = 30, difficulty = 'medium', textMode = '
       wpm: finalWpm,
       rawWpm: computeRawWpm(total, duration),
       consistency: computeConsistency(wpmHistoryRef.current),
-      ...summarizeWords(wordResultsRef.current),
+      ...summarizeWords(wordResultsRef.current, typed, words[currentWordIndex]),
       accuracy: finalAccuracy,
       totalChars: total,
       correctChars: correct,
@@ -258,12 +258,12 @@ export function useTypingTest(duration = 30, difficulty = 'medium', textMode = '
       duration,
       difficulty,
       textMode,
-      wordResults,
+      wordResults: wordResultsRef.current,
       missedKeys: missedKeysRef.current,
       wpmHistory: wpmHistoryRef.current,
       timestamp: new Date().toISOString(),
     };
-  }, [duration, difficulty, textMode, wordResults]);
+  }, [duration, difficulty, textMode, typed, words, currentWordIndex]);
 
   return {
     state,

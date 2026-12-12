@@ -87,3 +87,12 @@ test('delete word crosses into the previous word at a word start', () => {
   assert.deepEqual(wordDeletionPlan('', ''), { entries: 1, crossesWord: true });
   assert.deepEqual(wordDeletionPlan('', null), { entries: 0, crossesWord: false });
 });
+
+test('the word on screen at timeout counts once fully typed', () => {
+  const done = [{ correct: true }, { correct: false }];
+  assert.deepEqual(summarizeWords(done, 'cat', 'cat'), { correctWords: 2, incorrectWords: 1 });
+  assert.deepEqual(summarizeWords(done, 'cta', 'cat'), { correctWords: 1, incorrectWords: 2 });
+  assert.deepEqual(summarizeWords(done, 'cats', 'cat'), { correctWords: 1, incorrectWords: 2 });
+  assert.deepEqual(summarizeWords(done, 'ca', 'cat'), { correctWords: 1, incorrectWords: 1 });
+  assert.deepEqual(summarizeWords(done, '', 'cat'), { correctWords: 1, incorrectWords: 1 });
+});

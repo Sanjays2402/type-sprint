@@ -43,8 +43,15 @@ export function computeConsistency(wpmHistory = []) {
   return Math.max(0, Math.min(100, Math.round((1 - cv) * 100)));
 }
 
-export function summarizeWords(wordResults = []) {
-  const results = wordResults || [];
+export function summarizeWords(wordResults = [], currentTyped = '', currentWord = '') {
+  const results = [...(wordResults || [])];
+  // The word on screen when time runs out never gets its trailing space,
+  // so it was missing from the tally even when typed in full. Count it
+  // once every character of it has been typed, right or wrong. A partial
+  // word is not a finished word either way.
+  if (currentWord && currentTyped && currentTyped.length >= currentWord.length) {
+    results.push({ correct: currentTyped === currentWord });
+  }
   const correct = results.filter((r) => r?.correct).length;
   return { correctWords: correct, incorrectWords: results.length - correct };
 }
