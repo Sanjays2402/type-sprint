@@ -125,7 +125,13 @@ export const codeSnippets = [
   "useEffect(() => { const sub = subscribe(handler); return () => sub.unsubscribe(); }, []);",
 ];
 
+export function normalizeCount(count, fallback = 50) {
+  const n = Math.floor(Number(count));
+  return Number.isFinite(n) && n > 0 ? n : fallback;
+}
+
 export function generateWords(count = 50, difficulty = 'medium', textMode = 'words') {
+  count = normalizeCount(count);
   if (textMode === 'quotes') {
     // Import handled at call site
     return [];
@@ -157,6 +163,7 @@ export function generateWords(count = 50, difficulty = 'medium', textMode = 'wor
 }
 
 function generateCodeWords(targetCount) {
+  targetCount = normalizeCount(targetCount);
   const result = [];
   const shuffled = [...codeSnippets].sort(() => Math.random() - 0.5);
 
@@ -172,10 +179,13 @@ function generateCodeWords(targetCount) {
     result.push(...snippet.split(/\s+/));
   }
 
-  return result.slice(0, Math.max(targetCount, result.length));
+  return result.slice(0, normalizeCount(targetCount));
 }
 
 export function getWordCount(seconds) {
+  const s = Number(seconds);
+  if (!Number.isFinite(s) || s <= 0) return 70;
+  seconds = Math.min(s, 300);
   if (seconds <= 15) return 40;
   if (seconds <= 30) return 70;
   if (seconds <= 60) return 120;

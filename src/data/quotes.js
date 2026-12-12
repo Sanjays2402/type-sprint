@@ -70,15 +70,19 @@ export function getRandomQuote() {
 }
 
 export function getQuoteWords(targetCount) {
+  const count = Math.floor(Number(targetCount));
+  const wanted = Number.isFinite(count) && count > 0 ? count : 50;
   const result = [];
   const allQuotes = [...programmingQuotes, ...bookQuotes];
-  const shuffled = allQuotes.sort(() => Math.random() - 0.5);
+  // Shuffle a copy so the source lists keep their order for other callers.
+  const shuffled = [...allQuotes].sort(() => Math.random() - 0.5);
 
-  for (const quote of shuffled) {
-    const quoteWords = quote.split(/\s+/);
-    result.push(...quoteWords);
-    if (result.length >= targetCount) break;
+  while (result.length < wanted) {
+    for (const quote of shuffled) {
+      result.push(...quote.split(/\s+/).filter(Boolean));
+      if (result.length >= wanted) break;
+    }
   }
 
-  return result.slice(0, Math.max(targetCount, result.length));
+  return result.slice(0, wanted);
 }
