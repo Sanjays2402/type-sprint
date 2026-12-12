@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import { useTheme } from '../context/ThemeContext';
 
-export default function Header() {
+export default function Header({ onShowStats, hasHistory }) {
   const { theme } = useTheme();
 
   return (
@@ -30,15 +30,28 @@ export default function Header() {
         }}>
           type
         </span>
-        <span style={{ 
-          fontSize: '1.5rem', 
-          fontWeight: 300, 
+        <span style={{
+          fontSize: '1.5rem',
+          fontWeight: 300,
           color: theme.text,
           letterSpacing: '-0.03em',
         }}>
           sprint
         </span>
       </div>
+      {hasHistory && (
+        <button
+          onClick={onShowStats}
+          style={{
+            background: theme.surface, color: theme.text,
+            border: `1px solid ${theme.border}`, borderRadius: '6px',
+            padding: '6px 12px', fontSize: '0.75rem',
+            fontFamily: 'inherit', cursor: 'pointer',
+          }}
+        >
+          stats
+        </button>
+      )}
     </motion.header>
   );
 }

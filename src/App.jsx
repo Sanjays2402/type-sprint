@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { ThemeProvider } from './context/ThemeContext';
 import Header from './components/Header';
@@ -6,9 +6,11 @@ import ModeSelector from './components/ModeSelector';
 import TypingArea from './components/TypingArea';
 import ResultsScreen from './components/ResultsScreen';
 import KeyboardHeatmap from './components/KeyboardHeatmap';
+import StatsHistory from './components/StatsHistory';
 import Footer from './components/Footer';
 import { useTypingTest } from './hooks/useTypingTest';
 import { usePersonalBest } from './hooks/usePersonalBest';
+import { useTestHistory } from './hooks/useTestHistory';
 import { readStored, writeStored, readStoredChoice, clampDuration } from './lib/storage';
 
 function TypingApp() {
@@ -40,6 +42,9 @@ function TypingApp() {
   } = useTypingTest(duration, difficulty, textMode);
 
   const { checkAndSave, getBest } = usePersonalBest();
+  const { history, addResult, clearHistory, getStats } = useTestHistory();
+  const [showStats, setShowStats] = useState(false);
+  const savedResultRef = useRef(false);
 
   // Save duration preference
   useEffect(() => {
@@ -56,17 +61,26 @@ function TypingApp() {
 
   // Detect finish
   useEffect(() => {
-    if (state === STATES.FINISHED) {
+    if (state === STATES.FINISHED && !savedResultRef.current) {
+      savedResultRef.current = true;
       const r = getResults();
       setResults(r);
+      addResult(r);
       const newBest = checkAndSave(duration, r.wpm, r.accuracy);
       setIsNewBest(newBest);
     }
+    if (state !== STATES.FINISHED) savedResultRef.current = false;
+    // getResults/checkAndSave read refs and current settings at finish time
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state, STATES.FINISHED]);
 
   // Global keydown
   useEffect(() => {
     const handler = (e) => {
+      if (showStats) {
+        if (e.key === 'Escape') setShowStats(false);
+        return;
+      }
       if (state === STATES.FINISHED && e.key === 'Tab') {
         e.preventDefault();
         handleRestart();
@@ -76,7 +90,7 @@ function TypingApp() {
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, [handleKeyDown, state]);
+  }, [handleKeyDown, state, showStats]);
 
   const handleRestart = useCallback(() => {
     setResults(null);
@@ -98,7 +112,7 @@ function TypingApp() {
       alignItems: 'center',
       paddingBottom: '4rem',
     }}>
-      <Header />
+      <Header onShowStats={() => setShowStats(true)} hasHistory={history.length > 0} />
       <ModeSelector
         duration={duration}
         setDuration={handleSetDuration}
@@ -150,6 +164,16 @@ function TypingApp() {
       </div>
 
       <Footer />
+      <AnimatePresence>
+        {showStats && (
+          <StatsHistory
+            history={history}
+            stats={getStats()}
+            onClear={clearHistory}
+            onClose={() => setShowStats(false)}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }
