@@ -1,0 +1,39 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { computeWpm, computeRawWpm, computeAccuracy, computeConsistency, summarizeWords } from '../src/lib/scoring.js';
+
+test('wpm uses five characters per word', () => {
+  assert.equal(computeWpm(300, 60), 60);
+  assert.equal(computeWpm(150, 30), 60);
+  assert.equal(computeWpm(0, 30), 0);
+  assert.equal(computeRawWpm(350, 60), 70);
+});
+
+test('wpm never divides by zero or goes negative', () => {
+  assert.equal(computeWpm(100, 0), 0);
+  assert.equal(computeWpm(100, -5), 0);
+  assert.equal(computeWpm(-10, 60), 0);
+  assert.equal(computeWpm(NaN, NaN), 0);
+});
+
+test('accuracy is clamped to 0-100', () => {
+  assert.equal(computeAccuracy(90, 100), 90);
+  assert.equal(computeAccuracy(0, 0), 100);
+  assert.equal(computeAccuracy(120, 100), 100);
+  assert.equal(computeAccuracy(-5, 100), 0);
+});
+
+test('consistency rewards a steady pace', () => {
+  assert.equal(computeConsistency([{ wpm: 60 }, { wpm: 60 }, { wpm: 60 }]), 100);
+  assert.ok(computeConsistency([{ wpm: 20 }, { wpm: 100 }]) < 50);
+  assert.equal(computeConsistency([]), 100);
+  assert.equal(computeConsistency([{ wpm: 'x' }, null]), 100);
+});
+
+test('word summary counts both outcomes', () => {
+  assert.deepEqual(
+    summarizeWords([{ correct: true }, { correct: false }, { correct: true }]),
+    { correctWords: 2, incorrectWords: 1 },
+  );
+  assert.deepEqual(summarizeWords(), { correctWords: 0, incorrectWords: 0 });
+});

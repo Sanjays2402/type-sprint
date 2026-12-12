@@ -1,6 +1,7 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { generateWords, getWordCount } from '../data/words';
 import { getQuoteWords } from '../data/quotes';
+import { computeWpm, computeAccuracy } from '../lib/scoring';
 
 const STATES = { IDLE: 'idle', RUNNING: 'running', FINISHED: 'finished' };
 
@@ -66,7 +67,7 @@ export function useTypingTest(duration = 30, difficulty = 'medium', textMode = '
 
       const minutes = elapsed / 60;
       if (minutes > 0) {
-        const currentWpm = Math.round(correctCharsRef.current / 5 / minutes);
+        const currentWpm = computeWpm(correctCharsRef.current, elapsed);
         wpmHistoryRef.current = [...wpmHistoryRef.current, { time: Math.round(elapsed), wpm: currentWpm }];
         setWpmHistory([...wpmHistoryRef.current]);
         setWpm(currentWpm);
@@ -132,8 +133,8 @@ export function useTypingTest(duration = 30, difficulty = 'medium', textMode = '
       if (minutes > 0) {
         const total = totalCharsRef.current;
         const correct = correctCharsRef.current;
-        setWpm(Math.round(correct / 5 / minutes));
-        setAccuracy(total > 0 ? Math.round((correct / total) * 100) : 100);
+        setWpm(computeWpm(correct, elapsed));
+        setAccuracy(computeAccuracy(correct, total));
       }
       return;
     }
@@ -159,15 +160,15 @@ export function useTypingTest(duration = 30, difficulty = 'medium', textMode = '
     if (minutes > 0.05) {
       const total = totalCharsRef.current;
       const correct = correctCharsRef.current;
-      setWpm(Math.round(correct / 5 / minutes));
-      setAccuracy(total > 0 ? Math.round((correct / total) * 100) : 100);
+      setWpm(computeWpm(correct, elapsed));
+      setAccuracy(computeAccuracy(correct, total));
     }
   }, [state, words, currentWordIndex, currentCharIndex, typed, initTest, startTimer]);
 
   const getResults = useCallback(() => {
     const elapsed = duration;
     const minutes = elapsed / 60;
-    const finalWpm = minutes > 0 ? Math.round(correctCharsRef.current / 5 / minutes) : 0;
+    const finalWpm = minutes > 0 ? computeWpm(correctCharsRef.current, elapsed) : 0;
     const total = totalCharsRef.current;
     const correct = correctCharsRef.current;
     const finalAccuracy = total > 0 ? Math.round((correct / total) * 100) : 100;
