@@ -1,11 +1,7 @@
 import { motion } from 'framer-motion';
 import { useTheme } from '../context/ThemeContext';
 
-const ROWS = [
-  ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'],
-  ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l'],
-  ['z', 'x', 'c', 'v', 'b', 'n', 'm'],
-];
+import { KEY_ROWS as ROWS, splitMissedKeys } from '../lib/heatmap';
 
 function getHeatColor(theme, count, max) {
   if (!count || max === 0) return theme.keyHeat0;
@@ -20,10 +16,11 @@ function getHeatColor(theme, count, max) {
 export default function KeyboardHeatmap({ missedKeys }) {
   const { theme } = useTheme();
 
-  const entries = Object.entries(missedKeys || {});
+  const { onKeyboard, other } = splitMissedKeys(missedKeys);
+  const entries = Object.entries(onKeyboard);
   const maxMiss = entries.length > 0 ? Math.max(...entries.map(([, v]) => v)) : 0;
 
-  if (entries.length === 0) return null;
+  if (entries.length === 0 && other.length === 0) return null;
 
   return (
     <motion.div
@@ -60,7 +57,7 @@ export default function KeyboardHeatmap({ missedKeys }) {
           }}
         >
           {row.map((key) => {
-            const count = missedKeys[key] || 0;
+            const count = onKeyboard[key] || 0;
             const bg = getHeatColor(theme, count, maxMiss);
 
             return (
@@ -104,6 +101,17 @@ export default function KeyboardHeatmap({ missedKeys }) {
           })}
         </div>
       ))}
+
+      {other.length > 0 && (
+        <div style={{ fontSize: '0.7rem', color: theme.text, textAlign: 'center' }}>
+          also missed:{' '}
+          {other.slice(0, 8).map(({ key, count }) => (
+            <span key={key} style={{ color: theme.textWrong, marginRight: '0.6rem' }}>
+              {key} x{count}
+            </span>
+          ))}
+        </div>
+      )}
 
       {/* Legend */}
       <div style={{
