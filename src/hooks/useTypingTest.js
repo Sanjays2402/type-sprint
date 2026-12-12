@@ -1,7 +1,7 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { generateWords, getWordCount } from '../data/words';
 import { getQuoteWords } from '../data/quotes';
-import { computeWpm, computeAccuracy, appendWpmSample } from '../lib/scoring';
+import { computeWpm, computeAccuracy, appendWpmSample, revertEntry } from '../lib/scoring';
 
 const STATES = { IDLE: 'idle', RUNNING: 'running', FINISHED: 'finished' };
 
@@ -26,6 +26,8 @@ export function useTypingTest(duration = 30, difficulty = 'medium', textMode = '
   const totalCharsRef = useRef(0);
   const missedKeysRef = useRef({});
   const wpmHistoryRef = useRef([]);
+  const charResultsRef = useRef([]);
+  const wordResultsRef = useRef([]);
 
   const initTest = useCallback(() => {
     const count = getWordCount(duration);
@@ -51,6 +53,8 @@ export function useTypingTest(duration = 30, difficulty = 'medium', textMode = '
     totalCharsRef.current = 0;
     missedKeysRef.current = {};
     wpmHistoryRef.current = [];
+    charResultsRef.current = [];
+    wordResultsRef.current = [];
     if (timerRef.current) {
       clearInterval(timerRef.current);
       timerRef.current = null;
@@ -116,14 +120,34 @@ export function useTypingTest(duration = 30, difficulty = 'medium', textMode = '
     if (!currentWord) return;
 
     if (e.key === 'Backspace') {
-      if (currentCharIndex > 0) {
+      const undo = (entry) => {
+        const reverted = revertEntry(
+          { total: totalCharsRef.current, correct: correctCharsRef.current },
+          missedKeysRef.current,
+          entry,
+        );
+        totalCharsRef.current = reverted.counts.total;
+        correctCharsRef.current = reverted.counts.correct;
+        missedKeysRef.current = reverted.missedKeys;
+        setAccuracy(computeAccuracy(correctCharsRef.current, totalCharsRef.current));
+      };
+      if (typed.length > 0) {
+        undo(charResultsRef.current[charResultsRef.current.length - 1]);
+        charResultsRef.current = charResultsRef.current.slice(0, -1);
+        setCharResults(charResultsRef.current);
         setCurrentCharIndex(prev => prev - 1);
         setTyped(prev => prev.slice(0, -1));
-        setCharResults(prev => {
-          const newResults = [...prev];
-          newResults.pop();
-          return newResults;
-        });
+      } else if (currentWordIndex > 0) {
+        // Step back into the previous word, undoing the space that ended it.
+        undo(charResultsRef.current[charResultsRef.current.length - 1]);
+        charResultsRef.current = charResultsRef.current.slice(0, -1);
+        setCharResults(charResultsRef.current);
+        const previous = wordResultsRef.current[wordResultsRef.current.length - 1];
+        wordResultsRef.current = wordResultsRef.current.slice(0, -1);
+        setWordResults(wordResultsRef.current);
+        setCurrentWordIndex(prev => prev - 1);
+        setTyped(previous?.typed || '');
+        setCurrentCharIndex(previous?.typed?.length || 0);
       }
       return;
     }
@@ -131,7 +155,10 @@ export function useTypingTest(duration = 30, difficulty = 'medium', textMode = '
     if (e.key === ' ') {
       if (typed.length === 0) return;
       const isCorrect = typed === currentWord;
-      setWordResults(prev => [...prev, { word: currentWord, typed, correct: isCorrect }]);
+      wordResultsRef.current = [...wordResultsRef.current, { word: currentWord, typed, correct: isCorrect }];
+      setWordResults(wordResultsRef.current);
+      charResultsRef.current = [...charResultsRef.current, { char: ' ', expected: ' ', correct: isCorrect, space: true }];
+      setCharResults(charResultsRef.current);
       setCurrentWordIndex(prev => prev + 1);
       setCurrentCharIndex(0);
       setTyped('');
@@ -162,7 +189,11 @@ export function useTypingTest(duration = 30, difficulty = 'medium', textMode = '
       missedKeysRef.current[key] = (missedKeysRef.current[key] || 0) + 1;
     }
 
-    setCharResults(prev => [...prev, { char: e.key, expected: expectedChar, correct: isCorrect }]);
+    charResultsRef.current = [...charResultsRef.current, {
+      char: e.key, expected: expectedChar, correct: isCorrect,
+      missedKey: isCorrect ? null : (expectedChar || e.key),
+    }];
+    setCharResults(charResultsRef.current);
     setCurrentCharIndex(prev => prev + 1);
     setTyped(prev => prev + e.key);
 

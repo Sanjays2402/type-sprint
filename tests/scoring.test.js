@@ -47,3 +47,14 @@ test('wpm history holds one sample per second', () => {
   assert.equal(h[h.length - 1].wpm, 55);
   assert.deepEqual(appendWpmSample(null, NaN, 10), []);
 });
+
+import { revertEntry } from '../src/lib/scoring.js';
+test('backspace undoes the score of the removed keystroke', () => {
+  let r = revertEntry({ total: 5, correct: 4 }, { e: 2 }, { correct: false, missedKey: 'e' });
+  assert.deepEqual(r.counts, { total: 4, correct: 4 });
+  assert.deepEqual(r.missedKeys, { e: 1 });
+  r = revertEntry(r.counts, r.missedKeys, { correct: true });
+  assert.deepEqual(r.counts, { total: 3, correct: 3 });
+  r = revertEntry({ total: 0, correct: 0 }, {}, { correct: false, missedKey: 'x' });
+  assert.deepEqual(r.counts, { total: 0, correct: 0 });
+});

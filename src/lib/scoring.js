@@ -51,3 +51,20 @@ export function appendWpmSample(history, elapsedSeconds, wpm) {
   }
   return [...list, sample];
 }
+
+// Undo one scored keystroke (a character or the space that ended a word).
+// Backspace used to remove the letter on screen but leave it in the totals,
+// so fixing a mistake still counted against accuracy forever.
+export function revertEntry(counts, missedKeys, entry) {
+  if (!entry) return { counts, missedKeys };
+  const next = {
+    total: Math.max(0, counts.total - 1),
+    correct: Math.max(0, counts.correct - (entry.correct ? 1 : 0)),
+  };
+  const missed = { ...missedKeys };
+  if (!entry.correct && entry.missedKey && missed[entry.missedKey]) {
+    missed[entry.missedKey] -= 1;
+    if (missed[entry.missedKey] <= 0) delete missed[entry.missedKey];
+  }
+  return { counts: next, missedKeys: missed };
+}
