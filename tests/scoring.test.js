@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { computeWpm, computeRawWpm, computeAccuracy, computeConsistency, summarizeWords } from '../src/lib/scoring.js';
+import { computeWpm, computeRawWpm, computeAccuracy, computeConsistency, summarizeWords, liveStats } from '../src/lib/scoring.js';
 
 test('wpm uses five characters per word', () => {
   assert.equal(computeWpm(300, 60), 60);
@@ -57,4 +57,10 @@ test('backspace undoes the score of the removed keystroke', () => {
   assert.deepEqual(r.counts, { total: 3, correct: 3 });
   r = revertEntry({ total: 0, correct: 0 }, {}, { correct: false, missedKey: 'x' });
   assert.deepEqual(r.counts, { total: 0, correct: 0 });
+});
+
+test('live accuracy moves on the first keystroke', () => {
+  assert.equal(liveStats(0, 1, 0.2).accuracy, 0);
+  assert.equal(liveStats(1, 2, 0.5).accuracy, 50);
+  assert.equal(liveStats(5, 5, 1).wpm, 60);
 });

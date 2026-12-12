@@ -1,7 +1,7 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { generateWords, getWordCount } from '../data/words';
 import { getQuoteWords } from '../data/quotes';
-import { computeWpm, computeRawWpm, computeAccuracy, computeConsistency, summarizeWords, appendWpmSample, revertEntry } from '../lib/scoring';
+import { computeWpm, computeRawWpm, computeAccuracy, computeConsistency, summarizeWords, appendWpmSample, revertEntry, liveStats } from '../lib/scoring';
 import { startsTest } from '../lib/keyboard';
 
 const STATES = { IDLE: 'idle', RUNNING: 'running', FINISHED: 'finished' };
@@ -181,13 +181,9 @@ export function useTypingTest(duration = 30, difficulty = 'medium', textMode = '
       if (isCorrect) correctCharsRef.current += 1;
 
       const elapsed = (Date.now() - startTimeRef.current) / 1000;
-      const minutes = elapsed / 60;
-      if (minutes > 0) {
-        const total = totalCharsRef.current;
-        const correct = correctCharsRef.current;
-        setWpm(computeWpm(correct, elapsed));
-        setAccuracy(computeAccuracy(correct, total));
-      }
+      const stats = liveStats(correctCharsRef.current, totalCharsRef.current, elapsed);
+      setWpm(stats.wpm);
+      setAccuracy(stats.accuracy);
       return;
     }
 
@@ -212,13 +208,9 @@ export function useTypingTest(duration = 30, difficulty = 'medium', textMode = '
     setTyped(prev => prev + e.key);
 
     const elapsed = (Date.now() - startTimeRef.current) / 1000;
-    const minutes = elapsed / 60;
-    if (minutes > 0.05) {
-      const total = totalCharsRef.current;
-      const correct = correctCharsRef.current;
-      setWpm(computeWpm(correct, elapsed));
-      setAccuracy(computeAccuracy(correct, total));
-    }
+    const stats = liveStats(correctCharsRef.current, totalCharsRef.current, elapsed);
+    setWpm(stats.wpm);
+    setAccuracy(stats.accuracy);
   }, [state, words, currentWordIndex, currentCharIndex, typed, initTest, startTimer]);
 
   const getResults = useCallback(() => {

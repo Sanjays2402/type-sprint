@@ -11,6 +11,16 @@ export function computeRawWpm(totalChars, elapsedSeconds) {
   return computeWpm(totalChars, elapsedSeconds);
 }
 
+// Live stats for the header. Accuracy must move on the very first
+// keystroke; it used to stay pinned at 100 for the first three seconds
+// because the hook only refreshed stats once elapsed passed 0.05 minutes.
+export function liveStats(correctChars, totalChars, elapsedSeconds) {
+  return {
+    wpm: computeWpm(correctChars, elapsedSeconds),
+    accuracy: computeAccuracy(correctChars, totalChars),
+  };
+}
+
 export function computeAccuracy(correctChars, totalChars) {
   const total = Math.max(0, Number(totalChars) || 0);
   if (total === 0) return 100;
