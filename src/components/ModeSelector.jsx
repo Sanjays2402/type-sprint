@@ -2,12 +2,17 @@ import { motion } from 'framer-motion';
 import { useTheme } from '../context/ThemeContext';
 
 const DURATIONS = [15, 30, 60];
+const DIFFICULTIES = [
+  { key: 'easy', label: 'easy' },
+  { key: 'medium', label: 'medium' },
+  { key: 'hard', label: 'hard' },
+];
 const TEXT_MODES = [
   { key: 'words', label: 'words' },
   { key: 'quotes', label: 'quotes' },
 ];
 
-export default function ModeSelector({ duration, setDuration, customDuration, setCustomDuration, textMode, setTextMode, disabled }) {
+export default function ModeSelector({ duration, setDuration, customDuration, setCustomDuration, textMode, setTextMode, difficulty, setDifficulty, disabled }) {
   const { theme } = useTheme();
 
   return (
@@ -21,6 +26,8 @@ export default function ModeSelector({ duration, setDuration, customDuration, se
         justifyContent: 'center',
         gap: '0.25rem',
         padding: '0.5rem',
+        flexWrap: 'wrap',
+        rowGap: '0.5rem',
       }}
     >
       <div style={{
@@ -111,6 +118,36 @@ export default function ModeSelector({ duration, setDuration, customDuration, se
           </motion.button>
         </div>
       </div>
+
+      {/* Difficulty, only applies to the words corpus */}
+      {textMode === 'words' && (
+        <div style={{
+          display: 'flex', alignItems: 'center', gap: '0.25rem',
+          background: theme.surface, borderRadius: '8px', padding: '4px',
+          border: `1px solid ${theme.border}`, marginLeft: '0.5rem',
+        }}>
+          {DIFFICULTIES.map((d) => (
+            <motion.button
+              key={d.key}
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              aria-pressed={difficulty === d.key}
+              onClick={() => !disabled && setDifficulty(d.key)}
+              style={{
+                padding: '6px 14px', borderRadius: '6px', border: 'none',
+                cursor: disabled ? 'not-allowed' : 'pointer',
+                fontSize: '0.8rem', fontFamily: 'inherit',
+                fontWeight: difficulty === d.key ? 600 : 400,
+                background: difficulty === d.key ? theme.accentDim : 'transparent',
+                color: difficulty === d.key ? theme.accent : theme.text,
+                transition: 'all 0.2s ease', opacity: disabled ? 0.5 : 1,
+              }}
+            >
+              {d.label}
+            </motion.button>
+          ))}
+        </div>
+      )}
 
       {/* Text mode toggle */}
       <div style={{

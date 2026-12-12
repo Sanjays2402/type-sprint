@@ -19,6 +19,10 @@ function TypingApp() {
   const [textMode, setTextMode] = useState(() => {
     return localStorage.getItem('ts-textMode') || 'words';
   });
+  const [difficulty, setDifficulty] = useState(() => {
+    const stored = localStorage.getItem('ts-difficulty');
+    return ['easy', 'medium', 'hard'].includes(stored) ? stored : 'medium';
+  });
   const [results, setResults] = useState(null);
   const [isNewBest, setIsNewBest] = useState(false);
 
@@ -37,7 +41,7 @@ function TypingApp() {
     initTest,
     getResults,
     STATES,
-  } = useTypingTest(duration, 'medium', textMode);
+  } = useTypingTest(duration, difficulty, textMode);
 
   const { checkAndSave, getBest } = usePersonalBest();
 
@@ -49,6 +53,10 @@ function TypingApp() {
   useEffect(() => {
     localStorage.setItem('ts-textMode', textMode);
   }, [textMode]);
+
+  useEffect(() => {
+    localStorage.setItem('ts-difficulty', difficulty);
+  }, [difficulty]);
 
   // Detect finish
   useEffect(() => {
@@ -102,6 +110,8 @@ function TypingApp() {
         setCustomDuration={setCustomDuration}
         textMode={textMode}
         setTextMode={setTextMode}
+        difficulty={difficulty}
+        setDifficulty={setDifficulty}
         disabled={state === STATES.RUNNING}
       />
 

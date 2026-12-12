@@ -51,3 +51,10 @@ test('a rigged rng still cannot force a repeat', () => {
   const words = generateWords(20, 'easy', 'words', rng);
   for (let i = 1; i < words.length; i++) assert.notEqual(words[i], words[i - 1]);
 });
+
+import { easyWords, hardWords } from '../src/data/words.js';
+test('difficulty selects its own corpus', () => {
+  assert.ok(generateWords(100, 'easy').every((w) => easyWords.includes(w)));
+  assert.ok(generateWords(100, 'hard').every((w) => hardWords.includes(w)));
+  assert.ok(generateWords(100, 'nonsense').length === 100);
+});
