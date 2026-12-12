@@ -1,3 +1,5 @@
+import { getQuoteWords } from './quotes.js';
+
 export const easyWords = [
   "the", "be", "to", "of", "and", "a", "in", "it", "for", "not",
   "on", "with", "he", "as", "you", "do", "at", "but", "his", "by",
@@ -201,4 +203,23 @@ export function getWordCount(seconds) {
   if (seconds <= 30) return 70;
   if (seconds <= 60) return 120;
   return Math.ceil(seconds * 2.2);
+}
+
+// A fast typist on easy words can finish the whole list before the clock
+// runs out (40 short words is only about 128 wpm for 15 seconds), and then
+// every keystroke was ignored. Top the list up instead of letting it end.
+export function extendWords(existing, count = 50, difficulty = 'medium', textMode = 'words', rng = Math.random) {
+  const result = [...(existing || [])];
+  const wanted = result.length + normalizeCount(count);
+  let guard = 0;
+  while (result.length < wanted && guard++ < 20) {
+    const chunk = textMode === 'quotes'
+      ? getQuoteWords(wanted - result.length + 5)
+      : generateWords(wanted - result.length + 5, difficulty, textMode, rng);
+    for (const word of chunk) {
+      if (result.length >= wanted) break;
+      if (word && word !== result[result.length - 1]) result.push(word);
+    }
+  }
+  return result;
 }

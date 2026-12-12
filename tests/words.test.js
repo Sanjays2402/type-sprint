@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { generateWords, getWordCount, normalizeCount } from '../src/data/words.js';
+import { generateWords, getWordCount, normalizeCount, extendWords } from '../src/data/words.js';
 import { getQuoteWords, programmingQuotes } from '../src/data/quotes.js';
 
 test('code mode returns exactly the requested number of words', () => {
@@ -62,4 +62,16 @@ test('difficulty selects its own corpus', () => {
 test('code mode serves code tokens, not plain words', () => {
   const words = generateWords(200, 'medium', 'code');
   assert.ok(words.some((w) => /[(){};=<>]/.test(w)));
+});
+
+test('extending keeps the test going without a seam repeat', () => {
+  for (const mode of ['words', 'quotes', 'code']) {
+    const start = mode === 'quotes' ? getQuoteWords(40) : generateWords(40, 'easy', mode);
+    const extended = extendWords(start, 50, 'easy', mode);
+    assert.equal(extended.length, 90);
+    assert.deepEqual(extended.slice(0, 40), start);
+    assert.notEqual(extended[40], extended[39]);
+  }
+  assert.equal(extendWords([], 10).length, 10);
+  assert.equal(extendWords(null, 'junk').length, 50);
 });

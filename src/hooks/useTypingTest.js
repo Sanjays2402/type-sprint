@@ -1,5 +1,5 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
-import { generateWords, getWordCount } from '../data/words';
+import { generateWords, getWordCount, extendWords } from '../data/words';
 import { getQuoteWords } from '../data/quotes';
 import { computeWpm, computeRawWpm, computeAccuracy, computeConsistency, summarizeWords, appendWpmSample, revertEntry, liveStats, canTypeMore, missedKeyFor } from '../lib/scoring';
 import { startsTest } from '../lib/keyboard';
@@ -173,6 +173,9 @@ export function useTypingTest(duration = 30, difficulty = 'medium', textMode = '
       setWordResults(wordResultsRef.current);
       charResultsRef.current = [...charResultsRef.current, { char: ' ', expected: ' ', correct: isCorrect, space: true }];
       setCharResults(charResultsRef.current);
+      if (currentWordIndex + 1 >= words.length - 15) {
+        setWords((prev) => extendWords(prev, 50, difficulty, textMode));
+      }
       setCurrentWordIndex(prev => prev + 1);
       setCurrentCharIndex(0);
       setTyped('');
@@ -212,7 +215,7 @@ export function useTypingTest(duration = 30, difficulty = 'medium', textMode = '
     const stats = liveStats(correctCharsRef.current, totalCharsRef.current, elapsed);
     setWpm(stats.wpm);
     setAccuracy(stats.accuracy);
-  }, [state, words, currentWordIndex, currentCharIndex, typed, initTest, startTimer]);
+  }, [state, words, currentWordIndex, currentCharIndex, typed, initTest, startTimer, difficulty, textMode]);
 
   const getResults = useCallback(() => {
     const elapsed = duration;
