@@ -1,7 +1,7 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { generateWords, getWordCount } from '../data/words';
 import { getQuoteWords } from '../data/quotes';
-import { computeWpm, computeAccuracy } from '../lib/scoring';
+import { computeWpm, computeAccuracy, appendWpmSample } from '../lib/scoring';
 
 const STATES = { IDLE: 'idle', RUNNING: 'running', FINISHED: 'finished' };
 
@@ -51,14 +51,24 @@ export function useTypingTest(duration = 30, difficulty = 'medium', textMode = '
     totalCharsRef.current = 0;
     missedKeysRef.current = {};
     wpmHistoryRef.current = [];
-    if (timerRef.current) clearInterval(timerRef.current);
+    if (timerRef.current) {
+      clearInterval(timerRef.current);
+      timerRef.current = null;
+    }
+    startTimeRef.current = null;
   }, [duration, difficulty, textMode]);
+
+  // Never leave an interval running after unmount.
+  useEffect(() => () => {
+    if (timerRef.current) clearInterval(timerRef.current);
+  }, []);
 
   useEffect(() => {
     initTest();
   }, [initTest]);
 
   const startTimer = useCallback(() => {
+    if (timerRef.current) return;
     startTimeRef.current = Date.now();
     timerRef.current = setInterval(() => {
       const elapsed = (Date.now() - startTimeRef.current) / 1000;
@@ -68,13 +78,14 @@ export function useTypingTest(duration = 30, difficulty = 'medium', textMode = '
       const minutes = elapsed / 60;
       if (minutes > 0) {
         const currentWpm = computeWpm(correctCharsRef.current, elapsed);
-        wpmHistoryRef.current = [...wpmHistoryRef.current, { time: Math.round(elapsed), wpm: currentWpm }];
+        wpmHistoryRef.current = appendWpmSample(wpmHistoryRef.current, elapsed, currentWpm);
         setWpmHistory([...wpmHistoryRef.current]);
         setWpm(currentWpm);
       }
 
       if (remaining <= 0) {
         clearInterval(timerRef.current);
+        timerRef.current = null;
         setState(STATES.FINISHED);
         setMissedKeys({ ...missedKeysRef.current });
       }

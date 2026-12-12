@@ -38,3 +38,16 @@ export function summarizeWords(wordResults = []) {
   const correct = results.filter((r) => r?.correct).length;
   return { correctWords: correct, incorrectWords: results.length - correct };
 }
+
+// One sample per whole second. The timer ticks every 200ms, so without this
+// the history held five points per second and the graph's x-axis lied.
+export function appendWpmSample(history, elapsedSeconds, wpm) {
+  const time = Math.floor(Number(elapsedSeconds));
+  if (!Number.isFinite(time) || time < 1) return history || [];
+  const sample = { time, wpm: Math.max(0, Math.round(Number(wpm) || 0)) };
+  const list = history || [];
+  if (list.length && list[list.length - 1].time === time) {
+    return [...list.slice(0, -1), sample];
+  }
+  return [...list, sample];
+}

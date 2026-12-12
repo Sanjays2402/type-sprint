@@ -37,3 +37,13 @@ test('word summary counts both outcomes', () => {
   );
   assert.deepEqual(summarizeWords(), { correctWords: 0, incorrectWords: 0 });
 });
+
+import { appendWpmSample } from '../src/lib/scoring.js';
+test('wpm history holds one sample per second', () => {
+  let h = [];
+  for (const t of [0.2, 0.4, 0.6, 0.8, 1.0, 1.2, 2.1]) h = appendWpmSample(h, t, 50);
+  assert.deepEqual(h.map((x) => x.time), [1, 2]);
+  h = appendWpmSample(h, 2.9, 55);
+  assert.equal(h[h.length - 1].wpm, 55);
+  assert.deepEqual(appendWpmSample(null, NaN, 10), []);
+});
