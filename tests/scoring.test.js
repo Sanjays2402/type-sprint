@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { computeWpm, computeRawWpm, computeAccuracy, computeConsistency, summarizeWords, liveStats } from '../src/lib/scoring.js';
+import { computeWpm, computeRawWpm, computeAccuracy, computeConsistency, summarizeWords, liveStats, canTypeMore, missedKeyFor, MAX_EXTRA_CHARS } from '../src/lib/scoring.js';
 
 test('wpm uses five characters per word', () => {
   assert.equal(computeWpm(300, 60), 60);
@@ -63,4 +63,12 @@ test('live accuracy moves on the first keystroke', () => {
   assert.equal(liveStats(0, 1, 0.2).accuracy, 0);
   assert.equal(liveStats(1, 2, 0.5).accuracy, 50);
   assert.equal(liveStats(5, 5, 1).wpm, 60);
+});
+
+test('extra characters are capped and blame no key', () => {
+  assert.equal(canTypeMore('cat', 'cat'), true);
+  assert.equal(canTypeMore('cat' + 'x'.repeat(MAX_EXTRA_CHARS), 'cat'), false);
+  assert.equal(canTypeMore('', ''), false);
+  assert.equal(missedKeyFor('e'), 'e');
+  assert.equal(missedKeyFor(undefined), null);
 });

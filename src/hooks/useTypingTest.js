@@ -1,7 +1,7 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { generateWords, getWordCount } from '../data/words';
 import { getQuoteWords } from '../data/quotes';
-import { computeWpm, computeRawWpm, computeAccuracy, computeConsistency, summarizeWords, appendWpmSample, revertEntry, liveStats } from '../lib/scoring';
+import { computeWpm, computeRawWpm, computeAccuracy, computeConsistency, summarizeWords, appendWpmSample, revertEntry, liveStats, canTypeMore, missedKeyFor } from '../lib/scoring';
 import { startsTest } from '../lib/keyboard';
 
 const STATES = { IDLE: 'idle', RUNNING: 'running', FINISHED: 'finished' };
@@ -187,6 +187,7 @@ export function useTypingTest(duration = 30, difficulty = 'medium', textMode = '
       return;
     }
 
+    if (!canTypeMore(typed, currentWord)) return;
     const charIndex = currentCharIndex;
     const expectedChar = currentWord[charIndex];
     const isCorrect = e.key === expectedChar;
@@ -194,14 +195,14 @@ export function useTypingTest(duration = 30, difficulty = 'medium', textMode = '
     totalCharsRef.current += 1;
     if (isCorrect) {
       correctCharsRef.current += 1;
-    } else {
-      const key = expectedChar || e.key;
+    } else if (missedKeyFor(expectedChar)) {
+      const key = missedKeyFor(expectedChar);
       missedKeysRef.current[key] = (missedKeysRef.current[key] || 0) + 1;
     }
 
     charResultsRef.current = [...charResultsRef.current, {
       char: e.key, expected: expectedChar, correct: isCorrect,
-      missedKey: isCorrect ? null : (expectedChar || e.key),
+      missedKey: isCorrect ? null : missedKeyFor(expectedChar),
     }];
     setCharResults(charResultsRef.current);
     setCurrentCharIndex(prev => prev + 1);

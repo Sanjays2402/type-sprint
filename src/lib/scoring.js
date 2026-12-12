@@ -78,3 +78,17 @@ export function revertEntry(counts, missedKeys, entry) {
   }
   return { counts: next, missedKeys: missed };
 }
+
+// Extra characters past the end of a word are errors, but they are not
+// misses of the key that was pressed, and they cannot grow without bound:
+// holding a key down used to bury the word under hundreds of extras.
+export const MAX_EXTRA_CHARS = 10;
+
+export function canTypeMore(typed, word) {
+  if (!word) return false;
+  return (typed || '').length < word.length + MAX_EXTRA_CHARS;
+}
+
+export function missedKeyFor(expectedChar) {
+  return expectedChar ?? null;
+}
