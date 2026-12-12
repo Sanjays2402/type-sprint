@@ -87,3 +87,10 @@ export function computeHistoryStats(history) {
     recentTrend: clean.slice(0, 10).map((h) => h.wpm),
   };
 }
+
+// Starting a test and deleting everything, then waiting out the clock,
+// used to save a 0 wpm, 100 percent accuracy row that dragged every
+// average down. An empty test is not a result.
+export function shouldSaveResult(result) {
+  return Number(result?.totalChars) > 0;
+}

@@ -14,6 +14,7 @@ import { useTestHistory } from './hooks/useTestHistory';
 import { useSoundFeedback } from './hooks/useSoundFeedback';
 import { readStored, writeStored, readStoredChoice, clampDuration } from './lib/storage';
 import { shouldHandleTypingEvent } from './lib/keyboard';
+import { shouldSaveResult } from './lib/history';
 
 function TypingApp() {
   const [duration, setDuration] = useState(() =>
@@ -68,10 +69,12 @@ function TypingApp() {
       savedResultRef.current = true;
       const r = getResults();
       setResults(r);
-      addResult(r);
-      const newBest = checkAndSave(duration, r.wpm, r.accuracy, textMode, difficulty);
-      setIsNewBest(newBest);
-      playComplete();
+      if (shouldSaveResult(r)) {
+        addResult(r);
+        const newBest = checkAndSave(duration, r.wpm, r.accuracy, textMode, difficulty);
+        setIsNewBest(newBest);
+        playComplete();
+      }
     }
     if (state !== STATES.FINISHED) savedResultRef.current = false;
     // getResults/checkAndSave read refs and current settings at finish time

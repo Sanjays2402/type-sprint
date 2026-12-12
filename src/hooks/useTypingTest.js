@@ -244,7 +244,7 @@ export function useTypingTest(duration = 30, difficulty = 'medium', textMode = '
     const finalWpm = minutes > 0 ? computeWpm(correctCharsRef.current, elapsed) : 0;
     const total = totalCharsRef.current;
     const correct = correctCharsRef.current;
-    const finalAccuracy = total > 0 ? Math.round((correct / total) * 100) : 100;
+    const finalAccuracy = total > 0 ? Math.round((correct / total) * 100) : 0;
 
     return {
       wpm: finalWpm,

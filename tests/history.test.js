@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { sanitizeHistory, makeHistoryEntry, computeHistoryStats, MAX_HISTORY } from '../src/lib/history.js';
+import { sanitizeHistory, makeHistoryEntry, computeHistoryStats, MAX_HISTORY, shouldSaveResult } from '../src/lib/history.js';
 
 test('sanitize drops junk and repairs partial entries', () => {
   const clean = sanitizeHistory([
@@ -54,4 +54,11 @@ test('sanitize repairs rows that disagree with themselves', () => {
 test('duplicate stored ids are made unique', () => {
   const rows = sanitizeHistory([{ id: 'same', wpm: 50 }, { id: 'same', wpm: 60 }]);
   assert.notEqual(rows[0].id, rows[1].id);
+});
+
+test('an empty test is not saved as a result', () => {
+  assert.equal(shouldSaveResult({ totalChars: 0 }), false);
+  assert.equal(shouldSaveResult({}), false);
+  assert.equal(shouldSaveResult(null), false);
+  assert.equal(shouldSaveResult({ totalChars: 12 }), true);
 });
