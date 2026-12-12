@@ -30,6 +30,21 @@ export default function Footer() {
             fontSize: '0.65rem',
           }}>tab</kbd> restart
         </span>
+        <span>
+          <kbd style={{
+            background: theme.surface,
+            padding: '2px 6px',
+            borderRadius: '3px',
+            border: `1px solid ${theme.border}`,
+            fontSize: '0.65rem',
+          }}>ctrl</kbd> + <kbd style={{
+            background: theme.surface,
+            padding: '2px 6px',
+            borderRadius: '3px',
+            border: `1px solid ${theme.border}`,
+            fontSize: '0.65rem',
+          }}>backspace</kbd> delete word
+        </span>
       </div>
       <ThemeSelector />
     </footer>

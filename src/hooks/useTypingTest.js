@@ -103,7 +103,9 @@ export function useTypingTest(duration = 30, difficulty = 'medium', textMode = '
     }
 
     if (state === STATES.FINISHED) return;
-    if (e.ctrlKey || e.altKey || e.metaKey) return;
+    const deleteWord = (e.ctrlKey || e.metaKey) && e.key === 'Backspace';
+    if ((e.ctrlKey || e.altKey || e.metaKey) && !deleteWord) return;
+    if (e.key === ' ') e.preventDefault();
     if (e.key === 'Tab') {
       e.preventDefault();
       initTest();
@@ -111,7 +113,7 @@ export function useTypingTest(duration = 30, difficulty = 'medium', textMode = '
     }
     if (e.key.length > 1 && e.key !== 'Backspace') return;
 
-    if (state === STATES.IDLE) {
+    if (state === STATES.IDLE && e.key !== 'Backspace') {
       setState(STATES.RUNNING);
       startTimer();
     }
@@ -119,7 +121,7 @@ export function useTypingTest(duration = 30, difficulty = 'medium', textMode = '
     const currentWord = words[currentWordIndex];
     if (!currentWord) return;
 
-    if (e.key === 'Backspace') {
+    if (e.key === 'Backspace' || deleteWord) {
       const undo = (entry) => {
         const reverted = revertEntry(
           { total: totalCharsRef.current, correct: correctCharsRef.current },
@@ -131,7 +133,15 @@ export function useTypingTest(duration = 30, difficulty = 'medium', textMode = '
         missedKeysRef.current = reverted.missedKeys;
         setAccuracy(computeAccuracy(correctCharsRef.current, totalCharsRef.current));
       };
-      if (typed.length > 0) {
+      if (deleteWord && typed.length > 0) {
+        for (let i = 0; i < typed.length; i++) {
+          undo(charResultsRef.current[charResultsRef.current.length - 1 - i]);
+        }
+        charResultsRef.current = charResultsRef.current.slice(0, -typed.length);
+        setCharResults(charResultsRef.current);
+        setCurrentCharIndex(0);
+        setTyped('');
+      } else if (typed.length > 0) {
         undo(charResultsRef.current[charResultsRef.current.length - 1]);
         charResultsRef.current = charResultsRef.current.slice(0, -1);
         setCharResults(charResultsRef.current);
