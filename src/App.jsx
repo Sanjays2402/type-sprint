@@ -9,21 +9,16 @@ import KeyboardHeatmap from './components/KeyboardHeatmap';
 import Footer from './components/Footer';
 import { useTypingTest } from './hooks/useTypingTest';
 import { usePersonalBest } from './hooks/usePersonalBest';
+import { readStored, writeStored, readStoredChoice, clampDuration } from './lib/storage';
 
 function TypingApp() {
-  const [duration, setDuration] = useState(() => {
-    const stored = localStorage.getItem('ts-duration');
-    return stored ? parseInt(stored) : 30;
-  });
+  const [duration, setDuration] = useState(() =>
+    clampDuration(readStored('ts-duration', 30)));
   const [customDuration, setCustomDuration] = useState(45);
-  const [textMode, setTextMode] = useState(() => {
-    const stored = localStorage.getItem('ts-textMode');
-    return ['words', 'quotes', 'code'].includes(stored) ? stored : 'words';
-  });
-  const [difficulty, setDifficulty] = useState(() => {
-    const stored = localStorage.getItem('ts-difficulty');
-    return ['easy', 'medium', 'hard'].includes(stored) ? stored : 'medium';
-  });
+  const [textMode, setTextMode] = useState(() =>
+    readStoredChoice('ts-textMode', ['words', 'quotes', 'code'], 'words'));
+  const [difficulty, setDifficulty] = useState(() =>
+    readStoredChoice('ts-difficulty', ['easy', 'medium', 'hard'], 'medium'));
   const [results, setResults] = useState(null);
   const [isNewBest, setIsNewBest] = useState(false);
 
@@ -48,15 +43,15 @@ function TypingApp() {
 
   // Save duration preference
   useEffect(() => {
-    localStorage.setItem('ts-duration', duration.toString());
+    writeStored('ts-duration', duration);
   }, [duration]);
 
   useEffect(() => {
-    localStorage.setItem('ts-textMode', textMode);
+    writeStored('ts-textMode', textMode);
   }, [textMode]);
 
   useEffect(() => {
-    localStorage.setItem('ts-difficulty', difficulty);
+    writeStored('ts-difficulty', difficulty);
   }, [difficulty]);
 
   // Detect finish
