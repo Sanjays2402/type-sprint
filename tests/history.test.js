@@ -33,3 +33,25 @@ test('stats never produce NaN', () => {
   const stats = computeHistoryStats([{ wpm: 60, accuracy: 90 }, { wpm: 'x' }, { wpm: 40, accuracy: 80 }]);
   assert.deepEqual(stats, { totalTests: 2, avgWpm: 50, maxWpm: 60, avgAccuracy: 85, recentTrend: [60, 40] });
 });
+
+test('sanitize repairs rows that disagree with themselves', () => {
+  const [row] = sanitizeHistory([{
+    id: 'x', wpm: 99999, accuracy: 90, totalChars: 100, correctChars: 140,
+    wrongChars: 55, duration: 9999, difficulty: 'impossible', textMode: 'nope',
+    timestamp: 'not a date',
+    wpmHistory: [{ time: 2, wpm: 50 }, { time: 1, wpm: -3 }, { time: 2, wpm: 55 }, { wpm: 10 }],
+  }]);
+  assert.equal(row.wpm, 400);
+  assert.equal(row.correctChars, 100);
+  assert.equal(row.wrongChars, 0);
+  assert.equal(row.duration, 300);
+  assert.equal(row.difficulty, 'medium');
+  assert.equal(row.textMode, 'words');
+  assert.equal(row.timestamp, new Date(0).toISOString());
+  assert.deepEqual(row.wpmHistory, [{ time: 2, wpm: 55 }]);
+});
+
+test('duplicate stored ids are made unique', () => {
+  const rows = sanitizeHistory([{ id: 'same', wpm: 50 }, { id: 'same', wpm: 60 }]);
+  assert.notEqual(rows[0].id, rows[1].id);
+});

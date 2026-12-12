@@ -1,49 +1,78 @@
 export const MAX_HISTORY = 100;
+// No human types anywhere near this; anything above it is corrupt storage
+// and would poison every average and chart scale it touches.
+export const MAX_PLAUSIBLE_WPM = 400;
+
+const DIFFICULTIES = ['easy', 'medium', 'hard'];
+const TEXT_MODES = ['words', 'quotes', 'code'];
 
 const num = (v, fallback = 0) => {
   const n = Number(v);
   return Number.isFinite(n) && n >= 0 ? n : fallback;
 };
 
+function cleanTimestamp(value) {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? new Date(0).toISOString() : date.toISOString();
+}
+
+function cleanSamples(value) {
+  if (!Array.isArray(value)) return [];
+  const byTime = new Map();
+  for (const point of value) {
+    const time = Math.floor(Number(point?.time));
+    const wpm = Number(point?.wpm);
+    if (!Number.isFinite(time) || time < 1 || !Number.isFinite(wpm) || wpm < 0) continue;
+    const sample = { time, wpm: Math.min(MAX_PLAUSIBLE_WPM, Math.round(wpm)) };
+    if (Number.isFinite(Number(point.correctChars))) {
+      sample.correctChars = Math.max(0, Number(point.correctChars));
+    }
+    byTime.set(time, sample);
+  }
+  return [...byTime.values()].sort((a, b) => a.time - b.time).slice(0, 300);
+}
+
+function cleanEntry(h, fallbackId) {
+  const totalChars = Math.round(num(h.totalChars));
+  // Correct can never exceed total, and wrong is derived, not trusted:
+  // stored rows disagreed with themselves and the dashboard showed both.
+  const correctChars = Math.min(totalChars, Math.round(num(h.correctChars)));
+  return {
+    id: fallbackId,
+    wpm: Math.min(MAX_PLAUSIBLE_WPM, Math.round(num(h.wpm))),
+    accuracy: Math.min(100, num(h.accuracy)),
+    totalChars,
+    correctChars,
+    wrongChars: totalChars - correctChars,
+    duration: Math.min(300, Math.max(5, Math.round(num(h.duration, 30)) || 30)),
+    difficulty: DIFFICULTIES.includes(h.difficulty) ? h.difficulty : 'medium',
+    textMode: TEXT_MODES.includes(h.textMode) ? h.textMode : 'words',
+    timestamp: cleanTimestamp(h.timestamp),
+    wpmHistory: cleanSamples(h.wpmHistory),
+  };
+}
+
 // Stored history may come from older builds or hand-edited storage. Drop
 // anything that would turn the stats into NaN instead of trusting it.
 export function sanitizeHistory(value) {
   if (!Array.isArray(value)) return [];
+  const seenIds = new Set();
   return value
     .filter((h) => h && typeof h === 'object' && Number.isFinite(Number(h.wpm)))
-    .map((h, i) => ({
-      id: h.id ?? `restored-${i}`,
-      wpm: num(h.wpm),
-      accuracy: Math.min(100, num(h.accuracy)),
-      totalChars: num(h.totalChars),
-      correctChars: num(h.correctChars),
-      wrongChars: num(h.wrongChars),
-      duration: num(h.duration, 30) || 30,
-      difficulty: typeof h.difficulty === 'string' ? h.difficulty : 'medium',
-      textMode: typeof h.textMode === 'string' ? h.textMode : 'words',
-      timestamp: typeof h.timestamp === 'string' ? h.timestamp : new Date(0).toISOString(),
-      wpmHistory: Array.isArray(h.wpmHistory)
-        ? h.wpmHistory.filter((p) => Number.isFinite(Number(p?.wpm)))
-        : [],
-    }))
-    .slice(0, MAX_HISTORY);
+    .slice(0, MAX_HISTORY)
+    .map((h, i) => {
+      let id = typeof h.id === 'string' && h.id ? h.id : `restored-${i}`;
+      // Duplicate ids break React keys in the recent tests table.
+      if (seenIds.has(id)) id = `${id}-${i}`;
+      seenIds.add(id);
+      return cleanEntry(h, id);
+    });
 }
 
 export function makeHistoryEntry(result, now = Date.now()) {
-  return {
-    // Date.now alone collides when two tests finish in the same millisecond.
-    id: `${now}-${Math.random().toString(36).slice(2, 8)}`,
-    wpm: num(result?.wpm),
-    accuracy: Math.min(100, num(result?.accuracy)),
-    totalChars: num(result?.totalChars),
-    correctChars: num(result?.correctChars),
-    wrongChars: num(result?.wrongChars),
-    duration: num(result?.duration, 30) || 30,
-    difficulty: result?.difficulty || 'medium',
-    textMode: result?.textMode || 'words',
-    timestamp: result?.timestamp || new Date(now).toISOString(),
-    wpmHistory: Array.isArray(result?.wpmHistory) ? result.wpmHistory : [],
-  };
+  // Date.now alone collides when two tests finish in the same millisecond.
+  const id = `${now}-${Math.random().toString(36).slice(2, 8)}`;
+  return cleanEntry({ ...result, timestamp: result?.timestamp || new Date(now).toISOString() }, id);
 }
 
 export function computeHistoryStats(history) {
