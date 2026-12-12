@@ -9,6 +9,7 @@ export default function LiveWpmGraph({ wpmHistory, isRunning }) {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+    const points = (wpmHistory || []).filter((h) => Number.isFinite(Number(h?.wpm)));
     const ctx = canvas.getContext('2d');
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
@@ -24,7 +25,7 @@ export default function LiveWpmGraph({ wpmHistory, isRunning }) {
 
     ctx.clearRect(0, 0, w, h);
 
-    if (wpmHistory.length < 2) {
+    if (points.length < 2) {
       ctx.fillStyle = theme.text;
       ctx.font = '11px JetBrains Mono, monospace';
       ctx.textAlign = 'center';
@@ -32,11 +33,11 @@ export default function LiveWpmGraph({ wpmHistory, isRunning }) {
       return;
     }
 
-    const maxWpm = Math.max(...wpmHistory.map(h => h.wpm), 10);
-    const minWpm = Math.min(...wpmHistory.map(h => h.wpm), 0);
+    const maxWpm = Math.max(...points.map(h => h.wpm), 10);
+    const minWpm = Math.min(...points.map(h => h.wpm), 0);
     const range = maxWpm - minWpm || 1;
     const niceMax = Math.ceil(maxWpm / 10) * 10;
-    const niceRange = niceMax - Math.max(0, Math.floor(minWpm / 10) * 10);
+    const niceRange = Math.max(10, niceMax - Math.max(0, Math.floor(minWpm / 10) * 10));
 
     // Grid lines
     ctx.strokeStyle = theme.border;
@@ -62,7 +63,7 @@ export default function LiveWpmGraph({ wpmHistory, isRunning }) {
     gradient.addColorStop(0, theme.accent + '30');
     gradient.addColorStop(1, theme.accent + '05');
 
-    const getX = (i) => padding.left + (i / (wpmHistory.length - 1)) * plotW;
+    const getX = (i) => padding.left + (i / (points.length - 1)) * plotW;
     const getY = (wpm) => {
       const niceMin = Math.max(0, Math.floor(minWpm / 10) * 10);
       return padding.top + plotH - ((wpm - niceMin) / niceRange) * plotH;
@@ -71,10 +72,10 @@ export default function LiveWpmGraph({ wpmHistory, isRunning }) {
     // Fill area
     ctx.beginPath();
     ctx.moveTo(getX(0), padding.top + plotH);
-    wpmHistory.forEach((point, i) => {
+    points.forEach((point, i) => {
       ctx.lineTo(getX(i), getY(point.wpm));
     });
-    ctx.lineTo(getX(wpmHistory.length - 1), padding.top + plotH);
+    ctx.lineTo(getX(points.length - 1), padding.top + plotH);
     ctx.closePath();
     ctx.fillStyle = gradient;
     ctx.fill();
@@ -85,16 +86,16 @@ export default function LiveWpmGraph({ wpmHistory, isRunning }) {
     ctx.lineWidth = 2;
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
-    wpmHistory.forEach((point, i) => {
+    points.forEach((point, i) => {
       if (i === 0) ctx.moveTo(getX(i), getY(point.wpm));
       else ctx.lineTo(getX(i), getY(point.wpm));
     });
     ctx.stroke();
 
     // Latest point dot
-    if (wpmHistory.length > 0) {
-      const last = wpmHistory[wpmHistory.length - 1];
-      const lx = getX(wpmHistory.length - 1);
+    if (points.length > 0) {
+      const last = points[points.length - 1];
+      const lx = getX(points.length - 1);
       const ly = getY(last.wpm);
 
       // Glow
@@ -111,7 +112,7 @@ export default function LiveWpmGraph({ wpmHistory, isRunning }) {
     }
   }, [wpmHistory, theme]);
 
-  if (!isRunning && wpmHistory.length < 2) return null;
+  if (!isRunning && (wpmHistory || []).length < 2) return null;
 
   return (
     <motion.div

@@ -36,6 +36,7 @@ function TypingApp() {
     wpm,
     accuracy,
     capsLockOn,
+    wpmHistory,
     handleKeyDown,
     initTest,
     getResults,
@@ -155,6 +156,7 @@ function TypingApp() {
               wpm={wpm}
               accuracy={accuracy}
               capsLockOn={capsLockOn}
+              wpmHistory={wpmHistory}
               STATES={STATES}
             />
           ) : results && (

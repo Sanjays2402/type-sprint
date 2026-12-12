@@ -2,6 +2,7 @@ import { useRef, useEffect, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { useTheme } from '../context/ThemeContext';
 import CapsLockWarning from './CapsLockWarning';
+import LiveWpmGraph from './LiveWpmGraph';
 
 export default function TypingArea({
   words,
@@ -14,6 +15,7 @@ export default function TypingArea({
   wpm,
   accuracy,
   capsLockOn,
+  wpmHistory,
   STATES,
 }) {
   const { theme } = useTheme();
@@ -171,6 +173,10 @@ export default function TypingArea({
         >
           start typing to begin...
         </motion.div>
+      )}
+
+      {state === STATES.RUNNING && (
+        <LiveWpmGraph wpmHistory={wpmHistory || []} isRunning />
       )}
 
       {/* Typing text */}
