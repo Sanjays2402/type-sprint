@@ -1,10 +1,11 @@
-import { useRef, useEffect } from 'react';
+import { useRef, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useTheme } from '../context/theme-context';
 
 export default function StatsHistory({ history, stats, onClear, onClose }) {
   const { theme } = useTheme();
   const canvasRef = useRef(null);
+  const [confirmingClear, setConfirmingClear] = useState(false);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -108,6 +109,9 @@ export default function StatsHistory({ history, stats, onClear, onClose }) {
       onClick={onClose}
     >
       <motion.div
+        role="dialog"
+        aria-modal="true"
+        aria-label="stats dashboard"
         initial={{ scale: 0.9 }}
         animate={{ scale: 1 }}
         onClick={(e) => e.stopPropagation()}
@@ -139,6 +143,8 @@ export default function StatsHistory({ history, stats, onClear, onClose }) {
             whileHover={{ scale: 1.1 }}
             whileTap={{ scale: 0.9 }}
             onClick={onClose}
+            aria-label="close stats"
+            autoFocus
             style={{
               background: 'none',
               border: 'none',
@@ -224,7 +230,7 @@ export default function StatsHistory({ history, stats, onClear, onClose }) {
               <span style={{ color: theme.accent, fontWeight: 600 }}>{h.wpm} wpm</span>
               <span style={{ color: theme.textCorrect }}>{h.accuracy}%</span>
               <span style={{ color: theme.text }}>{h.duration}s</span>
-              <span style={{ color: theme.text }}>{h.difficulty || '—'}</span>
+              <span style={{ color: theme.text }}>{h.textMode && h.textMode !== 'words' ? h.textMode : (h.difficulty || 'medium')}</span>
               <span style={{ color: theme.text, fontSize: '0.65rem', textAlign: 'right' }}>
                 {new Date(h.timestamp).toLocaleDateString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
               </span>
@@ -237,7 +243,7 @@ export default function StatsHistory({ history, stats, onClear, onClose }) {
           <motion.button
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
-            onClick={() => { onClear(); onClose(); }}
+            onClick={() => { if (confirmingClear) { onClear(); onClose(); } else setConfirmingClear(true); }}
             style={{
               padding: '6px 16px',
               borderRadius: '6px',
@@ -249,8 +255,22 @@ export default function StatsHistory({ history, stats, onClear, onClose }) {
               cursor: 'pointer',
             }}
           >
-            clear all history
+            {confirmingClear ? 'click again to delete everything' : 'clear all history'}
           </motion.button>
+          {confirmingClear && (
+            <motion.button
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              onClick={() => setConfirmingClear(false)}
+              style={{
+                padding: '6px 16px', marginLeft: '0.5rem', borderRadius: '6px',
+                border: `1px solid ${theme.border}`, background: 'transparent',
+                color: theme.text, fontSize: '0.75rem', fontFamily: 'inherit', cursor: 'pointer',
+              }}
+            >
+              keep it
+            </motion.button>
+          )}
         </div>
       </motion.div>
     </motion.div>
