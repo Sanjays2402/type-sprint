@@ -23,7 +23,26 @@ test('a zero wpm test is never a personal best', () => {
 test('sanitize drops corrupt entries', () => {
   assert.deepEqual(sanitizeBests(null), {});
   assert.deepEqual(sanitizeBests([1, 2]), {});
-  const clean = sanitizeBests({ a: { wpm: 50, accuracy: 120 }, b: { wpm: 'x' }, c: { wpm: 0 } });
-  assert.deepEqual(Object.keys(clean), ['a']);
-  assert.equal(clean.a.accuracy, 100);
+  const clean = sanitizeBests({ '30s': { wpm: 50, accuracy: 120 }, '60s': { wpm: 'x' }, '15s': { wpm: 0 } });
+  assert.deepEqual(Object.keys(clean), ['30s']);
+  assert.equal(clean['30s'].accuracy, 100);
+});
+
+test('a tied wpm with better accuracy is a new best', () => {
+  const bests = { '30s:words:medium': { wpm: 70, accuracy: 90 } };
+  assert.equal(isNewBest(bests, 30, 'words', 'medium', 70, 95), true);
+  assert.equal(isNewBest(bests, 30, 'words', 'medium', 70, 90), false);
+  assert.equal(isNewBest(bests, 30, 'words', 'medium', 69, 100), false);
+});
+
+test('sanitize caps absurd bests and drops foreign keys', () => {
+  const clean = sanitizeBests({
+    '30s:words:easy': { wpm: 9999, accuracy: 90, date: 'junk' },
+    'evil-key': { wpm: 500, accuracy: 100 },
+    '15s': { wpm: 61.6, accuracy: 88, date: '2026-01-01T00:00:00Z' },
+  });
+  assert.deepEqual(Object.keys(clean).sort(), ['15s', '30s:words:easy']);
+  assert.equal(clean['30s:words:easy'].wpm, 400);
+  assert.equal(clean['30s:words:easy'].date, null);
+  assert.equal(clean['15s'].wpm, 62);
 });

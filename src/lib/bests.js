@@ -13,10 +13,13 @@ export function sanitizeBests(value) {
   for (const [key, entry] of Object.entries(value)) {
     const wpm = Number(entry?.wpm);
     if (!Number.isFinite(wpm) || wpm <= 0) continue;
+    // Only keys this app writes: a legacy duration, or duration:mode:diff.
+    if (!/^\d+s(:(words|quotes|code):(easy|medium|hard|na))?$/.test(key)) continue;
+    const date = new Date(entry.date);
     clean[key] = {
-      wpm,
+      wpm: Math.min(400, Math.round(wpm)),
       accuracy: Math.min(100, Math.max(0, Number(entry.accuracy) || 0)),
-      date: typeof entry.date === 'string' ? entry.date : null,
+      date: Number.isNaN(date.getTime()) ? null : date.toISOString(),
     };
   }
   return clean;
@@ -28,8 +31,11 @@ export function lookupBest(bests, duration, textMode, difficulty) {
     || null;
 }
 
-export function isNewBest(bests, duration, textMode, difficulty, wpm) {
+export function isNewBest(bests, duration, textMode, difficulty, wpm, accuracy = 0) {
   if (!Number.isFinite(Number(wpm)) || Number(wpm) <= 0) return false;
   const current = lookupBest(bests, duration, textMode, difficulty);
-  return !current || Number(wpm) > current.wpm;
+  if (!current) return true;
+  if (Number(wpm) !== current.wpm) return Number(wpm) > current.wpm;
+  // Same speed typed more accurately is still a better test.
+  return Number(accuracy) > (Number(current.accuracy) || 0);
 }

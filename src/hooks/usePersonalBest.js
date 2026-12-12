@@ -15,7 +15,7 @@ export function usePersonalBest() {
   }, [bests]);
 
   const checkAndSave = useCallback((duration, wpm, accuracy, textMode, difficulty) => {
-    if (!isNewBest(bestsRef.current, duration, textMode, difficulty, wpm)) return false;
+    if (!isNewBest(bestsRef.current, duration, textMode, difficulty, wpm, accuracy)) return false;
     const key = bestKey(duration, textMode, difficulty);
     setBests((prev) => ({
       ...prev,
