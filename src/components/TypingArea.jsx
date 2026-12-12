@@ -46,7 +46,14 @@ export default function TypingArea({
         let borderBottom = 'none';
 
         if (isCompleted && result) {
-          color = result.correct ? theme.textCorrect : theme.textWrong;
+          const typedChar = result.typed?.[charIdx];
+          if (typedChar == null) {
+            color = theme.textWrong;
+            borderBottom = `2px solid ${theme.textWrong}`;
+          } else {
+            color = typedChar === char ? theme.textCorrect : theme.textWrong;
+            if (typedChar !== char) borderBottom = `2px solid ${theme.textWrong}`;
+          }
         } else if (isCurrent) {
           if (charIdx < typed.length) {
             color = typed[charIdx] === char ? theme.textCorrect : theme.textWrong;
@@ -94,9 +101,10 @@ export default function TypingArea({
         );
       });
 
-      // extra typed characters beyond word length
-      if (isCurrent && typed.length > word.length) {
-        const extra = typed.slice(word.length).split('').map((char, i) => (
+      // extra typed characters beyond word length, kept after submitting
+      const typedForWord = isCompleted ? (result?.typed || '') : typed;
+      if ((isCurrent || isCompleted) && typedForWord.length > word.length) {
+        const extra = typedForWord.slice(word.length).split('').map((char, i) => (
           <span
             key={`extra-${i}`}
             style={{
@@ -108,6 +116,22 @@ export default function TypingArea({
           </span>
         ));
         chars.push(...extra);
+      }
+
+      if (isCurrent && typed.length >= word.length) {
+        chars.push(
+          <span key="caret-end" style={{ position: 'relative' }}>
+            <motion.span
+              layoutId="caret"
+              animate={{ opacity: [1, 0] }}
+              transition={{ duration: 0.5, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut' }}
+              style={{
+                position: 'absolute', left: '1px', top: '2px', width: '2px',
+                height: '1.3em', background: theme.caret, borderRadius: '1px',
+              }}
+            />
+          </span>,
+        );
       }
 
       return (
