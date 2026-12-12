@@ -11,6 +11,7 @@ import Footer from './components/Footer';
 import { useTypingTest } from './hooks/useTypingTest';
 import { usePersonalBest } from './hooks/usePersonalBest';
 import { useTestHistory } from './hooks/useTestHistory';
+import { useSoundFeedback } from './hooks/useSoundFeedback';
 import { readStored, writeStored, readStoredChoice, clampDuration } from './lib/storage';
 
 function TypingApp() {
@@ -45,6 +46,7 @@ function TypingApp() {
   const { history, addResult, clearHistory, getStats } = useTestHistory();
   const [showStats, setShowStats] = useState(false);
   const savedResultRef = useRef(false);
+  const { soundEnabled, setSoundEnabled, playKeyPress, playError, playComplete } = useSoundFeedback();
 
   // Save duration preference
   useEffect(() => {
@@ -68,6 +70,7 @@ function TypingApp() {
       addResult(r);
       const newBest = checkAndSave(duration, r.wpm, r.accuracy, textMode, difficulty);
       setIsNewBest(newBest);
+      playComplete();
     }
     if (state !== STATES.FINISHED) savedResultRef.current = false;
     // getResults/checkAndSave read refs and current settings at finish time
@@ -86,11 +89,16 @@ function TypingApp() {
         handleRestart();
         return;
       }
+      if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && state !== STATES.FINISHED) {
+        const expected = words[currentWordIndex]?.[typed.length];
+        if (e.key === ' ' || e.key === expected) playKeyPress();
+        else playError();
+      }
       handleKeyDown(e);
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, [handleKeyDown, state, showStats]);
+  }, [handleKeyDown, state, showStats, words, currentWordIndex, typed, playKeyPress, playError]);
 
   const handleRestart = useCallback(() => {
     setResults(null);
@@ -163,7 +171,7 @@ function TypingApp() {
         </AnimatePresence>
       </div>
 
-      <Footer />
+      <Footer soundEnabled={soundEnabled} onToggleSound={() => setSoundEnabled((v) => !v)} />
       <AnimatePresence>
         {showStats && (
           <StatsHistory

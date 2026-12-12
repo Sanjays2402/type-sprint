@@ -1,7 +1,7 @@
 import { useTheme } from '../context/ThemeContext';
 import ThemeSelector from './ThemeSelector';
 
-export default function Footer() {
+export default function Footer({ soundEnabled, onToggleSound }) {
   const { theme } = useTheme();
 
   return (
@@ -46,7 +46,21 @@ export default function Footer() {
           }}>backspace</kbd> delete word
         </span>
       </div>
-      <ThemeSelector />
+      <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+        <button
+          onClick={onToggleSound}
+          aria-pressed={!!soundEnabled}
+          style={{
+            background: theme.surface, color: soundEnabled ? theme.accent : theme.text,
+            border: `1px solid ${theme.border}`, borderRadius: '6px',
+            padding: '6px 12px', fontSize: '0.75rem',
+            fontFamily: 'inherit', cursor: 'pointer',
+          }}
+        >
+          sound {soundEnabled ? 'on' : 'off'}
+        </button>
+        <ThemeSelector />
+      </div>
     </footer>
   );
 }

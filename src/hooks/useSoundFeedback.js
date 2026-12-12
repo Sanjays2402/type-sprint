@@ -1,18 +1,25 @@
 import { useRef, useCallback, useState, useEffect } from 'react';
+import { readStored, writeStored } from '../lib/storage';
 
 export function useSoundFeedback() {
-  const [soundEnabled, setSoundEnabled] = useState(() => {
-    return localStorage.getItem('ts-sound') === 'true';
-  });
+  const [soundEnabled, setSoundEnabled] = useState(() =>
+    readStored('ts-sound', 'false') === 'true');
   const audioCtxRef = useRef(null);
 
   useEffect(() => {
-    localStorage.setItem('ts-sound', soundEnabled.toString());
+    writeStored('ts-sound', soundEnabled);
   }, [soundEnabled]);
 
+  useEffect(() => () => {
+    audioCtxRef.current?.close?.().catch(() => {});
+    audioCtxRef.current = null;
+  }, []);
+
   const getCtx = useCallback(() => {
+    const AudioCtor = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtor) throw new Error('Web Audio unavailable');
     if (!audioCtxRef.current) {
-      audioCtxRef.current = new (window.AudioContext || window.webkitAudioContext)();
+      audioCtxRef.current = new AudioCtor();
     }
     if (audioCtxRef.current.state === 'suspended') {
       audioCtxRef.current.resume();
