@@ -21,18 +21,15 @@ export default function TypingArea({
   const containerRef = useRef(null);
   const activeWordRef = useRef(null);
 
-  // scroll active word into view
+  // Keep the active word in view by scrolling the text box itself.
+  // scrollIntoView also scrolled the whole page, so the header and stats
+  // jumped around mid test on shorter screens.
   useEffect(() => {
-    if (activeWordRef.current && containerRef.current) {
-      const container = containerRef.current;
-      const active = activeWordRef.current;
-      const containerRect = container.getBoundingClientRect();
-      const activeRect = active.getBoundingClientRect();
-
-      if (activeRect.top < containerRect.top || activeRect.bottom > containerRect.bottom - 10) {
-        active.scrollIntoView({ block: 'center', behavior: 'smooth' });
-      }
-    }
+    const container = containerRef.current;
+    const active = activeWordRef.current;
+    if (!container || !active) return;
+    const target = active.offsetTop - (container.clientHeight - active.offsetHeight) / 2;
+    container.scrollTo({ top: Math.max(0, target), behavior: 'smooth' });
   }, [currentWordIndex]);
 
   const renderedWords = useMemo(() => {
@@ -140,7 +137,7 @@ export default function TypingArea({
           ref={isCurrent ? activeWordRef : null}
           style={{
             marginRight: '0.5em',
-            display: 'inline',
+            display: 'inline-block',
             lineHeight: '2.2',
           }}
         >
