@@ -1,39 +1,31 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { readStoredJSON, writeStoredJSON } from '../lib/storage';
+import { bestKey, sanitizeBests, lookupBest, isNewBest } from '../lib/bests';
 
 const STORAGE_KEY = 'ts-personal-bests';
 
 export function usePersonalBest() {
-  const [bests, setBests] = useState(() => {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      return stored ? JSON.parse(stored) : {};
-    } catch {
-      return {};
-    }
-  });
+  const [bests, setBests] = useState(() =>
+    sanitizeBests(readStoredJSON(STORAGE_KEY, {})));
+  const bestsRef = useRef(bests);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(bests));
+    bestsRef.current = bests;
+    writeStoredJSON(STORAGE_KEY, bests);
   }, [bests]);
 
-  const checkAndSave = useCallback((duration, wpm, accuracy) => {
-    const key = `${duration}s`;
-    const current = bests[key];
-    const isNewBest = !current || wpm > current.wpm;
+  const checkAndSave = useCallback((duration, wpm, accuracy, textMode, difficulty) => {
+    if (!isNewBest(bestsRef.current, duration, textMode, difficulty, wpm)) return false;
+    const key = bestKey(duration, textMode, difficulty);
+    setBests((prev) => ({
+      ...prev,
+      [key]: { wpm, accuracy, date: new Date().toISOString() },
+    }));
+    return true;
+  }, []);
 
-    if (isNewBest) {
-      setBests(prev => ({
-        ...prev,
-        [key]: { wpm, accuracy, date: new Date().toISOString() },
-      }));
-    }
-
-    return isNewBest;
-  }, [bests]);
-
-  const getBest = useCallback((duration) => {
-    return bests[`${duration}s`] || null;
-  }, [bests]);
+  const getBest = useCallback((duration, textMode, difficulty) =>
+    lookupBest(bests, duration, textMode, difficulty), [bests]);
 
   return { bests, checkAndSave, getBest };
 }

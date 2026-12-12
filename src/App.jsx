@@ -66,7 +66,7 @@ function TypingApp() {
       const r = getResults();
       setResults(r);
       addResult(r);
-      const newBest = checkAndSave(duration, r.wpm, r.accuracy);
+      const newBest = checkAndSave(duration, r.wpm, r.accuracy, textMode, difficulty);
       setIsNewBest(newBest);
     }
     if (state !== STATES.FINISHED) savedResultRef.current = false;
@@ -154,7 +154,7 @@ function TypingApp() {
               <ResultsScreen
                 results={results}
                 isNewBest={isNewBest}
-                personalBest={getBest(duration)}
+                personalBest={getBest(duration, textMode, difficulty)}
                 onRestart={handleRestart}
               />
               <KeyboardHeatmap missedKeys={results.missedKeys} />
