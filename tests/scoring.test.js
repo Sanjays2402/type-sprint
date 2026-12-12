@@ -96,3 +96,19 @@ test('the word on screen at timeout counts once fully typed', () => {
   assert.deepEqual(summarizeWords(done, 'ca', 'cat'), { correctWords: 1, incorrectWords: 1 });
   assert.deepEqual(summarizeWords(done, '', 'cat'), { correctWords: 1, incorrectWords: 1 });
 });
+
+test('consistency judges each second, not the smoothed average', () => {
+  // Five correct chars a second, every second: perfectly steady.
+  const steady = [1, 2, 3, 4].map((time) => ({ time, wpm: 60, correctChars: time * 5 }));
+  assert.equal(computeConsistency(steady), 100);
+  // Same cumulative endpoint, but all the typing happened up front.
+  const frontLoaded = [
+    { time: 1, wpm: 240, correctChars: 20 },
+    { time: 2, wpm: 120, correctChars: 20 },
+    { time: 3, wpm: 80, correctChars: 20 },
+    { time: 4, wpm: 60, correctChars: 20 },
+  ];
+  assert.ok(computeConsistency(frontLoaded) < 50);
+  const sample = appendWpmSample([], 1.2, 60, 5);
+  assert.deepEqual(sample, [{ time: 1, wpm: 60, correctChars: 5 }]);
+});

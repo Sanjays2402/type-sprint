@@ -32,9 +32,29 @@ export function computeAccuracy(correctChars, totalChars) {
 // Based on the coefficient of variation, which is what monkeytype-style
 // tools report. Needs at least two samples to mean anything.
 export function computeConsistency(wpmHistory = []) {
-  const samples = (wpmHistory || [])
-    .map((h) => Number(h?.wpm))
-    .filter((w) => Number.isFinite(w) && w >= 0);
+  const points = (wpmHistory || []).filter((h) => h && Number.isFinite(Number(h.wpm)));
+  // Samples carry the cumulative correct count, so consistency can be
+  // judged on what was typed in each second. Judging the cumulative WPM
+  // curve instead flatters everyone: it smooths itself out over time even
+  // if the typist stopped for half the test. Older stored samples have no
+  // count and fall back to the curve.
+  let samples;
+  if (points.length >= 2 && points.every((h) => Number.isFinite(Number(h.correctChars)) && Number.isFinite(Number(h.time)))) {
+    samples = [];
+    let prevTime = 0;
+    let prevChars = 0;
+    for (const h of points) {
+      const dt = Number(h.time) - prevTime;
+      if (dt > 0) {
+        const chars = Math.max(0, Number(h.correctChars) - prevChars);
+        samples.push(chars / 5 / (dt / 60));
+      }
+      prevTime = Number(h.time);
+      prevChars = Number(h.correctChars);
+    }
+  } else {
+    samples = points.map((h) => Number(h.wpm)).filter((w) => w >= 0);
+  }
   if (samples.length < 2) return 100;
   const mean = samples.reduce((a, b) => a + b, 0) / samples.length;
   if (mean === 0) return 100;
@@ -58,10 +78,11 @@ export function summarizeWords(wordResults = [], currentTyped = '', currentWord 
 
 // One sample per whole second. The timer ticks every 200ms, so without this
 // the history held five points per second and the graph's x-axis lied.
-export function appendWpmSample(history, elapsedSeconds, wpm) {
+export function appendWpmSample(history, elapsedSeconds, wpm, correctChars) {
   const time = Math.floor(Number(elapsedSeconds));
   if (!Number.isFinite(time) || time < 1) return history || [];
   const sample = { time, wpm: Math.max(0, Math.round(Number(wpm) || 0)) };
+  if (Number.isFinite(Number(correctChars))) sample.correctChars = Math.max(0, Number(correctChars));
   const list = history || [];
   if (list.length && list[list.length - 1].time === time) {
     return [...list.slice(0, -1), sample];

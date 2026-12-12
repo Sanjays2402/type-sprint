@@ -86,7 +86,7 @@ export function useTypingTest(duration = 30, difficulty = 'medium', textMode = '
       const minutes = elapsed / 60;
       if (minutes > 0) {
         const currentWpm = computeWpm(correctCharsRef.current, elapsed);
-        wpmHistoryRef.current = appendWpmSample(wpmHistoryRef.current, elapsed, currentWpm);
+        wpmHistoryRef.current = appendWpmSample(wpmHistoryRef.current, elapsed, currentWpm, correctCharsRef.current);
         setWpmHistory([...wpmHistoryRef.current]);
         setWpm(currentWpm);
       }
