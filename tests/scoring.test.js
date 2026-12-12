@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { computeWpm, computeRawWpm, computeAccuracy, computeConsistency, summarizeWords, liveStats, canTypeMore, missedKeyFor, MAX_EXTRA_CHARS } from '../src/lib/scoring.js';
+import { computeWpm, computeRawWpm, computeAccuracy, computeConsistency, summarizeWords, liveStats, canTypeMore, missedKeyFor, MAX_EXTRA_CHARS, isTestExpired } from '../src/lib/scoring.js';
 
 test('wpm uses five characters per word', () => {
   assert.equal(computeWpm(300, 60), 60);
@@ -71,4 +71,12 @@ test('extra characters are capped and blame no key', () => {
   assert.equal(canTypeMore('', ''), false);
   assert.equal(missedKeyFor('e'), 'e');
   assert.equal(missedKeyFor(undefined), null);
+});
+
+test('expiry is judged by the clock, not the throttled timer', () => {
+  assert.equal(isTestExpired(1000, 1000 + 14999, 15), false);
+  assert.equal(isTestExpired(1000, 1000 + 15000, 15), true);
+  assert.equal(isTestExpired(1000, 1000 + 90000, 15), true);
+  assert.equal(isTestExpired(null, 5000, 15), false);
+  assert.equal(isTestExpired(1000, 5000, 0), false);
 });

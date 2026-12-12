@@ -1,7 +1,7 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { generateWords, getWordCount, extendWords } from '../data/words';
 import { getQuoteWords } from '../data/quotes';
-import { computeWpm, computeRawWpm, computeAccuracy, computeConsistency, summarizeWords, appendWpmSample, revertEntry, liveStats, canTypeMore, missedKeyFor } from '../lib/scoring';
+import { computeWpm, computeRawWpm, computeAccuracy, computeConsistency, summarizeWords, appendWpmSample, revertEntry, liveStats, canTypeMore, missedKeyFor, isTestExpired } from '../lib/scoring';
 import { startsTest } from '../lib/keyboard';
 
 const STATES = { IDLE: 'idle', RUNNING: 'running', FINISHED: 'finished' };
@@ -115,6 +115,14 @@ export function useTypingTest(duration = 30, difficulty = 'medium', textMode = '
       initTest();
       return;
     }
+    if (state === STATES.RUNNING && isTestExpired(startTimeRef.current, Date.now(), duration)) {
+      if (timerRef.current) clearInterval(timerRef.current);
+      timerRef.current = null;
+      setTimeLeft(0);
+      setState(STATES.FINISHED);
+      setMissedKeys({ ...missedKeysRef.current });
+      return;
+    }
     if (e.key.length > 1 && e.key !== 'Backspace') return;
 
     if (state === STATES.IDLE && startsTest(e.key)) {
@@ -215,7 +223,7 @@ export function useTypingTest(duration = 30, difficulty = 'medium', textMode = '
     const stats = liveStats(correctCharsRef.current, totalCharsRef.current, elapsed);
     setWpm(stats.wpm);
     setAccuracy(stats.accuracy);
-  }, [state, words, currentWordIndex, currentCharIndex, typed, initTest, startTimer, difficulty, textMode]);
+  }, [state, words, currentWordIndex, currentCharIndex, typed, initTest, startTimer, difficulty, textMode, duration]);
 
   const getResults = useCallback(() => {
     const elapsed = duration;

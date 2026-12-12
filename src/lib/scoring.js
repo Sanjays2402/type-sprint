@@ -92,3 +92,13 @@ export function canTypeMore(typed, word) {
 export function missedKeyFor(expectedChar) {
   return expectedChar ?? null;
 }
+
+// Browsers throttle timers in background tabs, so the interval that ends
+// the test can fire long after time is up. Keystrokes in that gap used to
+// count, then get divided by the nominal duration, inflating the score.
+export function isTestExpired(startMs, nowMs, durationSeconds) {
+  if (!Number.isFinite(startMs) || !Number.isFinite(nowMs)) return false;
+  const duration = Number(durationSeconds);
+  if (!Number.isFinite(duration) || duration <= 0) return false;
+  return nowMs - startMs >= duration * 1000;
+}
