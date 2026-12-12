@@ -1,11 +1,14 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { ThemeContext } from './theme-context';
 import { themes } from '../data/themes';
 import { readStoredChoice, writeStored } from '../lib/storage';
 
 export function ThemeProvider({ children }) {
-  const [themeName, setThemeName] = useState(() =>
+  const [themeName, setThemeNameState] = useState(() =>
     readStoredChoice('ts-theme', Object.keys(themes), 'dark'));
+  const setThemeName = useCallback((name) => {
+    if (Object.hasOwn(themes, name)) setThemeNameState(name);
+  }, []);
 
   const theme = themes[themeName] || themes.dark;
 

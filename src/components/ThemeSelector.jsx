@@ -1,17 +1,36 @@
 import { motion, AnimatePresence } from 'framer-motion';
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useTheme } from '../context/theme-context';
 
 export default function ThemeSelector() {
   const { theme, themeName, setThemeName, themes } = useTheme();
   const [isOpen, setIsOpen] = useState(false);
+  const rootRef = useRef(null);
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const onPointerDown = (e) => {
+      if (!rootRef.current?.contains(e.target)) setIsOpen(false);
+    };
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setIsOpen(false);
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [isOpen]);
 
   return (
-    <div style={{ position: 'relative' }}>
+    <div ref={rootRef} style={{ position: 'relative' }}>
       <motion.button
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}
         onClick={() => setIsOpen(!isOpen)}
+        aria-haspopup="listbox"
+        aria-expanded={isOpen}
         style={{
           display: 'flex',
           alignItems: 'center',
@@ -59,6 +78,8 @@ export default function ThemeSelector() {
               <motion.button
                 key={key}
                 whileHover={{ background: theme.surfaceHover }}
+                role="option"
+                aria-selected={themeName === key}
                 onClick={() => {
                   setThemeName(key);
                   setIsOpen(false);
@@ -72,6 +93,7 @@ export default function ThemeSelector() {
                   borderRadius: '6px',
                   border: 'none',
                   background: themeName === key ? theme.accentDim : 'transparent',
+                  // aria-selected set below via role option
                   color: themeName === key ? theme.accent : theme.text,
                   fontSize: '0.75rem',
                   fontFamily: 'inherit',
