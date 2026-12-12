@@ -2,6 +2,7 @@ import { useState, useCallback, useRef, useEffect } from 'react';
 import { generateWords, getWordCount } from '../data/words';
 import { getQuoteWords } from '../data/quotes';
 import { computeWpm, computeRawWpm, computeAccuracy, computeConsistency, summarizeWords, appendWpmSample, revertEntry } from '../lib/scoring';
+import { startsTest } from '../lib/keyboard';
 
 const STATES = { IDLE: 'idle', RUNNING: 'running', FINISHED: 'finished' };
 
@@ -109,14 +110,14 @@ export function useTypingTest(duration = 30, difficulty = 'medium', textMode = '
     const deleteWord = (e.ctrlKey || e.metaKey) && e.key === 'Backspace';
     if ((e.ctrlKey || e.altKey || e.metaKey) && !deleteWord) return;
     if (e.key === ' ') e.preventDefault();
-    if (e.key === 'Tab') {
+    if (e.key === 'Tab' && !e.shiftKey) {
       e.preventDefault();
       initTest();
       return;
     }
     if (e.key.length > 1 && e.key !== 'Backspace') return;
 
-    if (state === STATES.IDLE && e.key !== 'Backspace') {
+    if (state === STATES.IDLE && startsTest(e.key)) {
       setState(STATES.RUNNING);
       startTimer();
     }

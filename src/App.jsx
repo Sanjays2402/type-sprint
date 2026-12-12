@@ -13,6 +13,7 @@ import { usePersonalBest } from './hooks/usePersonalBest';
 import { useTestHistory } from './hooks/useTestHistory';
 import { useSoundFeedback } from './hooks/useSoundFeedback';
 import { readStored, writeStored, readStoredChoice, clampDuration } from './lib/storage';
+import { shouldHandleTypingEvent } from './lib/keyboard';
 
 function TypingApp() {
   const [duration, setDuration] = useState(() =>
@@ -86,11 +87,12 @@ function TypingApp() {
   // Global keydown
   useEffect(() => {
     const handler = (e) => {
+      if (!shouldHandleTypingEvent(e)) return;
       if (showStats) {
         if (e.key === 'Escape') setShowStats(false);
         return;
       }
-      if (state === STATES.FINISHED && e.key === 'Tab') {
+      if (state === STATES.FINISHED && e.key === 'Tab' && !e.shiftKey) {
         e.preventDefault();
         handleRestart();
         return;
