@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { useTheme } from '../context/ThemeContext';
+import { clampDuration } from '../lib/storage';
 
 const DURATIONS = [15, 30, 60];
 const DIFFICULTIES = [
@@ -13,8 +14,18 @@ const TEXT_MODES = [
   { key: 'code', label: 'code' },
 ];
 
+import { useState, useEffect } from 'react';
+
 export default function ModeSelector({ duration, setDuration, customDuration, setCustomDuration, textMode, setTextMode, difficulty, setDifficulty, disabled }) {
   const { theme } = useTheme();
+  const [customText, setCustomText] = useState(String(customDuration));
+  useEffect(() => { setCustomText(String(customDuration)); }, [customDuration]);
+  const applyCustom = () => {
+    const value = clampDuration(customText, 30);
+    setCustomDuration(value);
+    setCustomText(String(value));
+    if (!disabled) setDuration(value);
+  };
 
   return (
     <motion.div
@@ -74,15 +85,13 @@ export default function ModeSelector({ duration, setDuration, customDuration, se
             type="number"
             min="5"
             max="300"
-            value={customDuration}
-            onChange={(e) => {
-              const val = parseInt(e.target.value) || 5;
-              setCustomDuration(val);
-            }}
+            value={customText}
+            aria-label="custom duration in seconds"
+            onChange={(e) => setCustomText(e.target.value.replace(/[^0-9]/g, '').slice(0, 3))}
+            onBlur={() => setCustomText(String(clampDuration(customText, 30)))}
             onKeyDown={(e) => {
-              if (e.key === 'Enter' && !disabled) {
-                setDuration(customDuration);
-              }
+              e.stopPropagation();
+              if (e.key === 'Enter') applyCustom();
             }}
             disabled={disabled}
             style={{
@@ -102,7 +111,7 @@ export default function ModeSelector({ duration, setDuration, customDuration, se
           <motion.button
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
-            onClick={() => !disabled && setDuration(customDuration)}
+            onClick={applyCustom}
             style={{
               padding: '6px 10px',
               borderRadius: '6px',

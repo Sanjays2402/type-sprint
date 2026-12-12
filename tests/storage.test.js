@@ -56,3 +56,10 @@ test('durations are clamped to the supported range', () => {
   assert.equal(clampDuration('abc'), 30);
   assert.equal(clampDuration(NaN, 15), 15);
 });
+
+test('custom duration input edge cases', () => {
+  assert.equal(clampDuration(''), 30);
+  assert.equal(clampDuration('0'), 5);
+  assert.equal(clampDuration('301'), 300);
+  assert.equal(clampDuration(' 45 '), 45);
+});

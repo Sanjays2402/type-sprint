@@ -108,7 +108,7 @@ function TypingApp() {
   }, [initTest]);
 
   const handleSetDuration = useCallback((d) => {
-    setDuration(d);
+    setDuration(clampDuration(d));
     setResults(null);
     setIsNewBest(false);
   }, []);

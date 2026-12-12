@@ -54,6 +54,7 @@ export function readStoredChoice(key, allowed, fallback, store = safeStore()) {
 }
 
 export function clampDuration(value, fallback = 30) {
+  if (value == null || (typeof value === 'string' && value.trim() === '')) return fallback;
   const n = Math.round(Number(value));
   if (!Number.isFinite(n)) return fallback;
   return Math.min(300, Math.max(5, n));
