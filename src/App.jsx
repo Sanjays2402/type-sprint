@@ -13,7 +13,7 @@ import { usePersonalBest } from './hooks/usePersonalBest';
 import { useTestHistory } from './hooks/useTestHistory';
 import { useSoundFeedback } from './hooks/useSoundFeedback';
 import { readStored, writeStored, readStoredChoice, clampDuration } from './lib/storage';
-import { shouldHandleTypingEvent } from './lib/keyboard';
+import { shouldHandleTypingEvent, soundForKey } from './lib/keyboard';
 import { shouldSaveResult } from './lib/history';
 
 function TypingApp() {
@@ -100,10 +100,10 @@ function TypingApp() {
         handleRestart();
         return;
       }
-      if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && state !== STATES.FINISHED) {
-        const expected = words[currentWordIndex]?.[typed.length];
-        if (e.key === ' ' || e.key === expected) playKeyPress();
-        else playError();
+      if (!e.ctrlKey && !e.metaKey && !e.altKey && state !== STATES.FINISHED) {
+        const sound = soundForKey(e.key, typed, words[currentWordIndex]);
+        if (sound === 'key') playKeyPress();
+        else if (sound === 'error') playError();
       }
       handleKeyDown(e);
     };

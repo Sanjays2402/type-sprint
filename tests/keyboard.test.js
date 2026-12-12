@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { isEditableTarget, shouldHandleTypingEvent, startsTest } from '../src/lib/keyboard.js';
+import { isEditableTarget, shouldHandleTypingEvent, startsTest, soundForKey } from '../src/lib/keyboard.js';
 
 test('form fields keep their own keystrokes', () => {
   assert.equal(isEditableTarget({ tagName: 'INPUT' }), true);
@@ -24,4 +24,14 @@ test('a leading space does not start the timer', () => {
   assert.equal(startsTest('a'), true);
   assert.equal(startsTest('Backspace'), false);
   assert.equal(startsTest('Tab'), false);
+});
+
+test('sound feedback matches what the keystroke scored', () => {
+  assert.equal(soundForKey('c', '', 'cat'), 'key');
+  assert.equal(soundForKey('x', '', 'cat'), 'error');
+  assert.equal(soundForKey('x', 'cat', 'cat'), 'error');
+  assert.equal(soundForKey(' ', 'cat', 'cat'), 'key');
+  assert.equal(soundForKey(' ', 'cta', 'cat'), 'error');
+  assert.equal(soundForKey(' ', '', 'cat'), null);
+  assert.equal(soundForKey('Backspace', 'ca', 'cat'), null);
 });

@@ -19,3 +19,15 @@ export function shouldHandleTypingEvent(event) {
 export function startsTest(key) {
   return typeof key === 'string' && key.length === 1 && key !== ' ';
 }
+
+// Which feedback sound a keystroke earns. Space used to always play the
+// happy click, even when it submitted a wrong word or no word at all, so
+// the audio told a different story from the score.
+export function soundForKey(key, typed, word) {
+  if (!word || typeof key !== 'string' || key.length !== 1) return null;
+  if (key === ' ') {
+    if (!typed) return null;
+    return typed === word ? 'key' : 'error';
+  }
+  return key === word[(typed || '').length] ? 'key' : 'error';
+}
