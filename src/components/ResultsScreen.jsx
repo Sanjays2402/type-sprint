@@ -9,6 +9,9 @@ export default function ResultsScreen({ results, isNewBest, personalBest, onRest
     { label: 'accuracy', value: `${results.accuracy}%`, color: theme.textCorrect },
     { label: 'characters', value: results.totalChars, color: theme.textActive },
     { label: 'errors', value: results.wrongChars, color: theme.textWrong },
+    { label: 'raw wpm', value: results.rawWpm ?? results.wpm, color: theme.textActive },
+    { label: 'consistency', value: `${results.consistency ?? 100}%`, color: theme.accent },
+    { label: 'words', value: `${results.correctWords ?? 0}/${(results.correctWords ?? 0) + (results.incorrectWords ?? 0)}`, color: theme.textCorrect },
   ];
 
   // WPM graph
@@ -55,7 +58,7 @@ export default function ResultsScreen({ results, isNewBest, personalBest, onRest
       {/* Main stat cards */}
       <div style={{
         display: 'grid',
-        gridTemplateColumns: 'repeat(4, 1fr)',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(90px, 1fr))',
         gap: '1rem',
         width: '100%',
       }}>

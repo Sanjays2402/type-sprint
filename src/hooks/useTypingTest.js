@@ -1,7 +1,7 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { generateWords, getWordCount } from '../data/words';
 import { getQuoteWords } from '../data/quotes';
-import { computeWpm, computeAccuracy, appendWpmSample, revertEntry } from '../lib/scoring';
+import { computeWpm, computeRawWpm, computeAccuracy, computeConsistency, summarizeWords, appendWpmSample, revertEntry } from '../lib/scoring';
 
 const STATES = { IDLE: 'idle', RUNNING: 'running', FINISHED: 'finished' };
 
@@ -227,6 +227,9 @@ export function useTypingTest(duration = 30, difficulty = 'medium', textMode = '
 
     return {
       wpm: finalWpm,
+      rawWpm: computeRawWpm(total, duration),
+      consistency: computeConsistency(wpmHistoryRef.current),
+      ...summarizeWords(wordResultsRef.current),
       accuracy: finalAccuracy,
       totalChars: total,
       correctChars: correct,
