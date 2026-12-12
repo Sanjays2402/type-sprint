@@ -125,7 +125,7 @@ function TypingApp() {
       alignItems: 'center',
       paddingBottom: '4rem',
     }}>
-      <Header onShowStats={() => setShowStats(true)} hasHistory={history.length > 0} />
+      <Header onShowStats={() => setShowStats(true)} hasHistory={history.length > 0} disabled={state === STATES.RUNNING} />
       <ModeSelector
         duration={duration}
         setDuration={handleSetDuration}

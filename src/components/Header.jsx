@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import { useTheme } from '../context/theme-context';
 
-export default function Header({ onShowStats, hasHistory }) {
+export default function Header({ onShowStats, hasHistory, disabled }) {
   const { theme } = useTheme();
 
   return (
@@ -42,11 +42,13 @@ export default function Header({ onShowStats, hasHistory }) {
       {hasHistory && (
         <button
           onClick={onShowStats}
+          disabled={disabled}
+          title={disabled ? 'finish the test first' : 'view your stats'}
           style={{
             background: theme.surface, color: theme.text,
             border: `1px solid ${theme.border}`, borderRadius: '6px',
             padding: '6px 12px', fontSize: '0.75rem',
-            fontFamily: 'inherit', cursor: 'pointer',
+            fontFamily: 'inherit', cursor: disabled ? 'not-allowed' : 'pointer', opacity: disabled ? 0.5 : 1,
           }}
         >
           stats
