@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { useTheme } from '../context/theme-context';
+import { xForTime, maxSampleTime } from '../lib/graph';
 
 export default function ResultsScreen({ results, isNewBest, personalBest, onRestart }) {
   const { theme } = useTheme();
@@ -105,7 +106,7 @@ export default function ResultsScreen({ results, isNewBest, personalBest, onRest
       )}
 
       {/* WPM over time graph */}
-      {history.length > 2 && (
+      {history.length >= 2 && (
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -146,7 +147,7 @@ export default function ResultsScreen({ results, isNewBest, personalBest, onRest
               animate={{ pathLength: 1 }}
               transition={{ duration: 1, ease: 'easeInOut' }}
               d={history.map((h, i) => {
-                const x = (i / (history.length - 1)) * graphWidth;
+                const x = xForTime(h.time ?? i + 1, maxSampleTime(history), 0, graphWidth);
                 const y = graphHeight - (h.wpm / maxWpm) * (graphHeight - 10);
                 return `${i === 0 ? 'M' : 'L'} ${x} ${y}`;
               }).join(' ')}
@@ -159,7 +160,7 @@ export default function ResultsScreen({ results, isNewBest, personalBest, onRest
             {/* dots at start and end */}
             {[history[0], history[history.length - 1]].filter(Boolean).map((h, i) => {
               const idx = i === 0 ? 0 : history.length - 1;
-              const x = (idx / (history.length - 1)) * graphWidth;
+              const x = xForTime(h.time ?? idx + 1, maxSampleTime(history), 0, graphWidth);
               const y = graphHeight - (h.wpm / maxWpm) * (graphHeight - 10);
               return (
                 <circle

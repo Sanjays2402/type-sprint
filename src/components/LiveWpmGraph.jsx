@@ -1,6 +1,7 @@
 import { useRef, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useTheme } from '../context/theme-context';
+import { xForTime, maxSampleTime } from '../lib/graph';
 
 export default function LiveWpmGraph({ wpmHistory, isRunning }) {
   const { theme } = useTheme();
@@ -62,7 +63,8 @@ export default function LiveWpmGraph({ wpmHistory, isRunning }) {
     gradient.addColorStop(0, theme.accent + '30');
     gradient.addColorStop(1, theme.accent + '05');
 
-    const getX = (i) => padding.left + (i / (points.length - 1)) * plotW;
+    const maxTime = maxSampleTime(points);
+    const getX = (i) => xForTime(points[i]?.time ?? i + 1, maxTime, padding.left, plotW);
     const getY = (wpm) => {
       const niceMin = Math.max(0, Math.floor(minWpm / 10) * 10);
       return padding.top + plotH - ((wpm - niceMin) / niceRange) * plotH;
