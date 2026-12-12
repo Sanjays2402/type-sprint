@@ -8,14 +8,17 @@ A sleek, minimal typing speed test built for keyboard enthusiasts. Inspired by [
 
 ## ✨ Features
 
-- **⏱️ Multiple test modes** — 15s, 30s, 60s, or set your own custom duration
-- **📊 Live WPM & accuracy** — real-time stats as you type
-- **🎯 Character highlighting** — green for correct, red for errors, blinking caret cursor
-- **📈 Results dashboard** — WPM, accuracy %, total characters, error count, and a WPM-over-time graph
-- **🏆 Personal bests** — tracked in localStorage per duration mode
-- **🎨 5 themes** — Dark, Light, Monokai, Dracula, Nord
-- **🔥 Keyboard heatmap** — visualizes your most-missed keys after each test
-- **🪶 Ultra-clean UI** — monospace typography, subtle animations, zero distractions
+- **⏱️ Multiple test modes** - 15s, 30s, 60s, or a custom duration from 5 to 300 seconds
+- **📚 Three text modes** - common words (easy, medium, or hard), famous quotes, or code snippets
+- **📊 Live WPM & accuracy** - real-time stats and a live WPM graph as you type
+- **🎯 Character highlighting** - correct and wrong letters colored individually, blinking caret, caps lock warning
+- **📈 Results dashboard** - WPM, raw WPM, accuracy, consistency, word counts, character counts, and a WPM-over-time graph
+- **🏆 Personal bests** - tracked in localStorage per duration, text mode, and difficulty
+- **🗂️ Stats history** - your last 100 tests with averages, a progress chart, and CSV export
+- **🔊 Sound feedback** - optional keystroke sounds that differ for right and wrong keys
+- **🎨 5 themes** - Dark, Light, Monokai, Dracula, Nord
+- **🔥 Keyboard heatmap** - visualizes your most-missed keys after each test, including capitals and symbols
+- **🪶 Ultra-clean UI** - monospace typography, subtle animations, zero distractions
 
 ## 🚀 Quick Start
 
@@ -47,33 +50,39 @@ npm run dev
 
 ## ⌨️ Controls
 
-- **Start typing** to begin the test
+- **Start typing** to begin the test (the timer starts on your first character)
 - **Tab** to restart at any time
 - **Space** to move to the next word
+- **Backspace** to fix a letter, or step back into the previous word
+- **Ctrl/Alt + Backspace** to delete the current word (or the previous one at a word start)
+- **Escape** to close the stats dashboard
 
 ## 📁 Project Structure
 
 ```
 src/
-├── components/
-│   ├── Header.jsx          # App logo/title
-│   ├── ModeSelector.jsx    # Duration picker (15s/30s/60s/custom)
-│   ├── TypingArea.jsx      # Core typing interface with live stats
-│   ├── ResultsScreen.jsx   # Post-test stats & WPM graph
-│   ├── KeyboardHeatmap.jsx # Visual missed-keys heatmap
-│   ├── ThemeSelector.jsx   # Theme picker dropdown
-│   └── Footer.jsx          # Hotkeys & theme toggle
-├── context/
-│   └── ThemeContext.jsx     # Theme state management
-├── data/
-│   ├── words.js            # 500+ word corpus & generator
-│   └── themes.js           # Theme color definitions
-├── hooks/
-│   ├── useTypingTest.js    # Core typing test logic
-│   └── usePersonalBest.js  # localStorage personal best tracking
-├── App.jsx                 # Main app orchestrator
-└── main.jsx                # Entry point
+├── components/   # Typing area, results, heatmap, stats, selectors
+├── context/      # Theme state
+├── data/         # Word lists, quotes, code snippets, themes
+├── hooks/        # Typing test engine, personal bests, history, sound
+├── lib/          # Pure, tested logic: scoring, storage, history, bests
+├── App.jsx       # Main app orchestrator
+└── main.jsx      # Entry point
+tests/            # Node test runner suites for src/lib and src/data
 ```
+
+## ✅ Tests
+
+```bash
+npm test       # scoring, storage, history, word generation, and more
+npm run lint   # eslint
+npm run build  # production build
+```
+
+Scoring follows the usual convention of 5 characters per word. WPM counts
+correct characters (including the space after a correct word), raw WPM
+counts everything typed, and consistency measures how steady your output
+was from second to second.
 
 ## 📜 License
 
