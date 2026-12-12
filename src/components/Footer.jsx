@@ -1,4 +1,4 @@
-import { useTheme } from '../context/ThemeContext';
+import { useTheme } from '../context/theme-context';
 import ThemeSelector from './ThemeSelector';
 
 export default function Footer({ soundEnabled, onToggleSound }) {

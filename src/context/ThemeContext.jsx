@@ -1,8 +1,7 @@
-import { createContext, useContext, useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
+import { ThemeContext } from './theme-context';
 import { themes } from '../data/themes';
 import { readStoredChoice, writeStored } from '../lib/storage';
-
-const ThemeContext = createContext();
 
 export function ThemeProvider({ children }) {
   const [themeName, setThemeName] = useState(() =>
@@ -23,8 +22,3 @@ export function ThemeProvider({ children }) {
   );
 }
 
-export function useTheme() {
-  const context = useContext(ThemeContext);
-  if (!context) throw new Error('useTheme must be used within ThemeProvider');
-  return context;
-}

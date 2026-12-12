@@ -1,6 +1,6 @@
 import { useRef, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { useTheme } from '../context/ThemeContext';
+import { useTheme } from '../context/theme-context';
 
 export default function LiveWpmGraph({ wpmHistory, isRunning }) {
   const { theme } = useTheme();
@@ -35,7 +35,6 @@ export default function LiveWpmGraph({ wpmHistory, isRunning }) {
 
     const maxWpm = Math.max(...points.map(h => h.wpm), 10);
     const minWpm = Math.min(...points.map(h => h.wpm), 0);
-    const range = maxWpm - minWpm || 1;
     const niceMax = Math.ceil(maxWpm / 10) * 10;
     const niceRange = Math.max(10, niceMax - Math.max(0, Math.floor(minWpm / 10) * 10));
 

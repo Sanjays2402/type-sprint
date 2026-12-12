@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { useTheme } from '../context/ThemeContext';
+import { useTheme } from '../context/theme-context';
 
 import { KEY_ROWS as ROWS, splitMissedKeys } from '../lib/heatmap';
 

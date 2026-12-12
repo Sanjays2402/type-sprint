@@ -1,13 +1,12 @@
 import { useRef, useEffect, useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { useTheme } from '../context/ThemeContext';
+import { useTheme } from '../context/theme-context';
 import CapsLockWarning from './CapsLockWarning';
 import LiveWpmGraph from './LiveWpmGraph';
 
 export default function TypingArea({
   words,
   currentWordIndex,
-  currentCharIndex,
   typed,
   wordResults,
   state,

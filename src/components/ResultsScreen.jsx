@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { useTheme } from '../context/ThemeContext';
+import { useTheme } from '../context/theme-context';
 
 export default function ResultsScreen({ results, isNewBest, personalBest, onRestart }) {
   const { theme } = useTheme();

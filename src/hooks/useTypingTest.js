@@ -68,6 +68,9 @@ export function useTypingTest(duration = 30, difficulty = 'medium', textMode = '
   }, []);
 
   useEffect(() => {
+    // Resetting the whole test when duration, difficulty or mode changes is
+    // the point here; there is no external system to sync with instead.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     initTest();
   }, [initTest]);
 

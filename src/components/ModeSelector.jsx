@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { useTheme } from '../context/ThemeContext';
+import { useTheme } from '../context/theme-context';
 import { clampDuration } from '../lib/storage';
 
 const DURATIONS = [15, 30, 60];

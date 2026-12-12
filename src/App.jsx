@@ -29,7 +29,6 @@ function TypingApp() {
     state,
     words,
     currentWordIndex,
-    currentCharIndex,
     typed,
     wordResults,
     timeLeft,
@@ -78,6 +77,12 @@ function TypingApp() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state, STATES.FINISHED]);
 
+  const handleRestart = useCallback(() => {
+    setResults(null);
+    setIsNewBest(false);
+    initTest();
+  }, [initTest]);
+
   // Global keydown
   useEffect(() => {
     const handler = (e) => {
@@ -99,13 +104,7 @@ function TypingApp() {
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, [handleKeyDown, state, showStats, words, currentWordIndex, typed, playKeyPress, playError]);
-
-  const handleRestart = useCallback(() => {
-    setResults(null);
-    setIsNewBest(false);
-    initTest();
-  }, [initTest]);
+  }, [handleKeyDown, state, showStats, words, currentWordIndex, typed, playKeyPress, playError, handleRestart, STATES.FINISHED]);
 
   const handleSetDuration = useCallback((d) => {
     setDuration(clampDuration(d));
@@ -148,7 +147,6 @@ function TypingApp() {
               key="typing"
               words={words}
               currentWordIndex={currentWordIndex}
-              currentCharIndex={currentCharIndex}
               typed={typed}
               wordResults={wordResults}
               state={state}
