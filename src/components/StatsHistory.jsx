@@ -1,11 +1,22 @@
 import { useRef, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useTheme } from '../context/theme-context';
+import { historyToCsv } from '../lib/history';
 
 export default function StatsHistory({ history, stats, onClear, onClose }) {
   const { theme } = useTheme();
   const canvasRef = useRef(null);
   const [confirmingClear, setConfirmingClear] = useState(false);
+
+  const exportCsv = () => {
+    const blob = new Blob([historyToCsv(history)], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'type-sprint-history.csv';
+    link.click();
+    URL.revokeObjectURL(url);
+  };
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -239,7 +250,19 @@ export default function StatsHistory({ history, stats, onClear, onClose }) {
         </div>
 
         {/* Clear button */}
-        <div style={{ display: 'flex', justifyContent: 'center', marginTop: '1.5rem' }}>
+        <div style={{ display: 'flex', justifyContent: 'center', marginTop: '1.5rem', flexWrap: 'wrap', gap: '0.5rem' }}>
+          <motion.button
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            onClick={exportCsv}
+            style={{
+              padding: '6px 16px', borderRadius: '6px',
+              border: `1px solid ${theme.border}`, background: 'transparent',
+              color: theme.text, fontSize: '0.75rem', fontFamily: 'inherit', cursor: 'pointer',
+            }}
+          >
+            export csv
+          </motion.button>
           <motion.button
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}

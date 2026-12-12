@@ -94,3 +94,16 @@ export function computeHistoryStats(history) {
 export function shouldSaveResult(result) {
   return Number(result?.totalChars) > 0;
 }
+
+// History lives only in localStorage, so clearing site data erases it.
+// A CSV export gives people a copy they can keep or chart elsewhere.
+export function historyToCsv(history) {
+  const rows = sanitizeHistory(history);
+  const header = 'date,wpm,accuracy,duration_seconds,mode,difficulty,total_chars,correct_chars,wrong_chars';
+  const escape = (v) => (/[",\n]/.test(String(v)) ? `"${String(v).replaceAll('"', '""')}"` : String(v));
+  const lines = rows.map((h) => [
+    h.timestamp, h.wpm, h.accuracy, h.duration, h.textMode,
+    h.textMode === 'words' ? h.difficulty : '', h.totalChars, h.correctChars, h.wrongChars,
+  ].map(escape).join(','));
+  return [header, ...lines].join('\n') + '\n';
+}

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { sanitizeHistory, makeHistoryEntry, computeHistoryStats, MAX_HISTORY, shouldSaveResult } from '../src/lib/history.js';
+import { sanitizeHistory, makeHistoryEntry, computeHistoryStats, MAX_HISTORY, shouldSaveResult, historyToCsv } from '../src/lib/history.js';
 
 test('sanitize drops junk and repairs partial entries', () => {
   const clean = sanitizeHistory([
@@ -61,4 +61,18 @@ test('an empty test is not saved as a result', () => {
   assert.equal(shouldSaveResult({}), false);
   assert.equal(shouldSaveResult(null), false);
   assert.equal(shouldSaveResult({ totalChars: 12 }), true);
+});
+
+test('history exports as csv with one row per test', () => {
+  const csv = historyToCsv([
+    { wpm: 60, accuracy: 95, duration: 30, textMode: 'words', difficulty: 'hard', totalChars: 160, correctChars: 152, timestamp: '2026-12-01T00:00:00Z' },
+    { wpm: 45, accuracy: 90, duration: 15, textMode: 'quotes', totalChars: 60, correctChars: 54, timestamp: '2026-12-02T00:00:00Z' },
+    { wpm: 'junk' },
+  ]);
+  const lines = csv.trim().split('\n');
+  assert.equal(lines.length, 3);
+  assert.match(lines[0], /^date,wpm,accuracy/);
+  assert.equal(lines[1], '2026-12-01T00:00:00.000Z,60,95,30,words,hard,160,152,8');
+  assert.equal(lines[2], '2026-12-02T00:00:00.000Z,45,90,15,quotes,,60,54,6');
+  assert.equal(historyToCsv([]).trim().split('\n').length, 1);
 });
