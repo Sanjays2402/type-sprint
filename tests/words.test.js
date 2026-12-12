@@ -37,3 +37,17 @@ test('quote generation does not reorder the source list', () => {
   getQuoteWords(100);
   assert.deepEqual(programmingQuotes, before);
 });
+
+test('generated words never repeat back to back', () => {
+  for (const difficulty of ['easy', 'medium', 'hard']) {
+    const words = generateWords(400, difficulty);
+    for (let i = 1; i < words.length; i++) assert.notEqual(words[i], words[i - 1]);
+  }
+});
+
+test('a rigged rng still cannot force a repeat', () => {
+  let calls = 0;
+  const rng = () => (calls++ % 3 === 2 ? 0.5 : 0);
+  const words = generateWords(20, 'easy', 'words', rng);
+  for (let i = 1; i < words.length; i++) assert.notEqual(words[i], words[i - 1]);
+});

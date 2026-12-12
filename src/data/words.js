@@ -130,7 +130,7 @@ export function normalizeCount(count, fallback = 50) {
   return Number.isFinite(n) && n > 0 ? n : fallback;
 }
 
-export function generateWords(count = 50, difficulty = 'medium', textMode = 'words') {
+export function generateWords(count = 50, difficulty = 'medium', textMode = 'words', rng = Math.random) {
   count = normalizeCount(count);
   if (textMode === 'quotes') {
     // Import handled at call site
@@ -155,9 +155,20 @@ export function generateWords(count = 50, difficulty = 'medium', textMode = 'wor
       break;
   }
 
+  // The source lists contain a few duplicates, which would otherwise make
+  // those words show up more often than the rest.
+  const pool = [...new Set(wordList)];
   const result = [];
   for (let i = 0; i < count; i++) {
-    result.push(wordList[Math.floor(Math.random() * wordList.length)]);
+    let word = pool[Math.floor(rng() * pool.length)];
+    // Never serve the same word twice in a row; it reads like a glitch and
+    // inflates speed since the second one needs no reading.
+    if (pool.length > 1) {
+      while (word === result[result.length - 1]) {
+        word = pool[Math.floor(rng() * pool.length)];
+      }
+    }
+    result.push(word);
   }
   return result;
 }
