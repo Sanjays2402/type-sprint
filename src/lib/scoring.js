@@ -102,3 +102,13 @@ export function isTestExpired(startMs, nowMs, durationSeconds) {
   if (!Number.isFinite(duration) || duration <= 0) return false;
   return nowMs - startMs >= duration * 1000;
 }
+
+// How many scored entries a delete-word keystroke removes. At the start of
+// a word it crosses into the previous word: the space that ended it plus
+// every character typed in it. It used to remove only that space, leaving
+// the previous word intact, which is not what delete-word means anywhere.
+export function wordDeletionPlan(typed, previousTyped) {
+  if (typed) return { entries: typed.length, crossesWord: false };
+  if (previousTyped == null) return { entries: 0, crossesWord: false };
+  return { entries: previousTyped.length + 1, crossesWord: true };
+}

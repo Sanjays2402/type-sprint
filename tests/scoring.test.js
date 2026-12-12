@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { computeWpm, computeRawWpm, computeAccuracy, computeConsistency, summarizeWords, liveStats, canTypeMore, missedKeyFor, MAX_EXTRA_CHARS, isTestExpired } from '../src/lib/scoring.js';
+import { computeWpm, computeRawWpm, computeAccuracy, computeConsistency, summarizeWords, liveStats, canTypeMore, missedKeyFor, MAX_EXTRA_CHARS, isTestExpired, wordDeletionPlan } from '../src/lib/scoring.js';
 
 test('wpm uses five characters per word', () => {
   assert.equal(computeWpm(300, 60), 60);
@@ -79,4 +79,11 @@ test('expiry is judged by the clock, not the throttled timer', () => {
   assert.equal(isTestExpired(1000, 1000 + 90000, 15), true);
   assert.equal(isTestExpired(null, 5000, 15), false);
   assert.equal(isTestExpired(1000, 5000, 0), false);
+});
+
+test('delete word crosses into the previous word at a word start', () => {
+  assert.deepEqual(wordDeletionPlan('ca', 'dog'), { entries: 2, crossesWord: false });
+  assert.deepEqual(wordDeletionPlan('', 'dog'), { entries: 4, crossesWord: true });
+  assert.deepEqual(wordDeletionPlan('', ''), { entries: 1, crossesWord: true });
+  assert.deepEqual(wordDeletionPlan('', null), { entries: 0, crossesWord: false });
 });

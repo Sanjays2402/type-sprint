@@ -1,7 +1,7 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { generateWords, getWordCount, extendWords } from '../data/words';
 import { getQuoteWords } from '../data/quotes';
-import { computeWpm, computeRawWpm, computeAccuracy, computeConsistency, summarizeWords, appendWpmSample, revertEntry, liveStats, canTypeMore, missedKeyFor, isTestExpired } from '../lib/scoring';
+import { computeWpm, computeRawWpm, computeAccuracy, computeConsistency, summarizeWords, appendWpmSample, revertEntry, liveStats, canTypeMore, missedKeyFor, isTestExpired, wordDeletionPlan } from '../lib/scoring';
 import { startsTest } from '../lib/keyboard';
 
 const STATES = { IDLE: 'idle', RUNNING: 'running', FINISHED: 'finished' };
@@ -107,7 +107,7 @@ export function useTypingTest(duration = 30, difficulty = 'medium', textMode = '
     }
 
     if (state === STATES.FINISHED) return;
-    const deleteWord = (e.ctrlKey || e.metaKey) && e.key === 'Backspace';
+    const deleteWord = (e.ctrlKey || e.metaKey || e.altKey) && e.key === 'Backspace';
     if ((e.ctrlKey || e.altKey || e.metaKey) && !deleteWord) return;
     if (e.key === ' ') e.preventDefault();
     if (e.key === 'Tab' && !e.shiftKey) {
@@ -145,7 +145,20 @@ export function useTypingTest(duration = 30, difficulty = 'medium', textMode = '
         missedKeysRef.current = reverted.missedKeys;
         setAccuracy(computeAccuracy(correctCharsRef.current, totalCharsRef.current));
       };
-      if (deleteWord && typed.length > 0) {
+      if (deleteWord && typed.length === 0 && currentWordIndex > 0) {
+        const previous = wordResultsRef.current[wordResultsRef.current.length - 1];
+        const plan = wordDeletionPlan(typed, previous?.typed ?? '');
+        for (let i = 0; i < plan.entries; i++) {
+          undo(charResultsRef.current[charResultsRef.current.length - 1 - i]);
+        }
+        charResultsRef.current = charResultsRef.current.slice(0, -plan.entries);
+        setCharResults(charResultsRef.current);
+        wordResultsRef.current = wordResultsRef.current.slice(0, -1);
+        setWordResults(wordResultsRef.current);
+        setCurrentWordIndex(prev => prev - 1);
+        setCurrentCharIndex(0);
+        setTyped('');
+      } else if (deleteWord && typed.length > 0) {
         for (let i = 0; i < typed.length; i++) {
           undo(charResultsRef.current[charResultsRef.current.length - 1 - i]);
         }
